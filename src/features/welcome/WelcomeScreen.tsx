@@ -63,12 +63,12 @@ function WelcomePhotos({ width }: { width: number }) {
 
   return <View style={styles.photo}>
     <Animated.View style={[styles.track, { width: width * 2, transform: [{ translateX: slide }] }]}>
-      <Image source={chefPhoto}
-        accessibilityLabel="Chef preparing a dish in a warm kitchen"
-        style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
-        cachePolicy="memory-disk" priority="high" transition={0} />
       <Image source={cascadePhoto}
         accessibilityLabel="Chef sprinkling spices over a dish"
+        style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
+        cachePolicy="memory-disk" priority="high" transition={0} />
+      <Image source={chefPhoto}
+        accessibilityLabel="Chef preparing a dish in a warm kitchen"
         style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
         cachePolicy="memory-disk" priority="high" transition={0} />
     </Animated.View>
@@ -111,6 +111,12 @@ export function WelcomeScreen() {
           Discover real fresh spices delivered straight to your door from our own idukki plantations
         </Text>
         <GetStarted compact={compact} onPress={() => router.push('/login')} />
+        <View style={styles.initiative}>
+          <Tap accessibilityLabel="An initiative from the farmers of Idukki" style={styles.bang}>
+            <Text style={styles.bangText}>!</Text>
+          </Tap>
+          <Text style={styles.initiativeText}>An initiative from the farmers of Idukki</Text>
+        </View>
       </View>
     </View>
   </View>;
@@ -137,4 +143,8 @@ const styles = StyleSheet.create({
   ctaCompact: { minHeight: 40 },
   ctaText: { fontFamily: font.semi, fontSize: 15, letterSpacing: 0.3, color: '#FFF' },
   ctaTextCompact: { fontSize: 14 },
+  initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, paddingHorizontal: 4 },
+  bang: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: lime, alignItems: 'center', justifyContent: 'center' },
+  bangText: { fontFamily: font.bold, fontSize: 13, lineHeight: 15, color: lime },
+  initiativeText: { flexShrink: 1, fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: lime, textAlign: 'center' },
 });
