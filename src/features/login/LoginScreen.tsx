@@ -11,7 +11,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import { font } from '@/theme';
 
 function GoogleMark() {
-  return <Svg width={20} height={20} viewBox="0 0 48 48">
+  return <Svg width={18} height={18} viewBox="0 0 48 48">
     <Path fill="#4285F4" d="M46 24.5c0-1.6-.1-2.7-.4-3.9H24v7.4h12.7c-.3 2.1-1.6 5.2-4.7 7.3l7.2 5.6C43.7 36.6 46 31.1 46 24.5z" />
     <Path fill="#34A853" d="M24 47c6.2 0 11.4-2 15.2-5.5l-7.2-5.6c-2 1.4-4.6 2.3-8 2.3-6.1 0-11.3-4-13.1-9.6l-7.5 5.8C7.3 41.8 15 47 24 47z" />
     <Path fill="#FBBC05" d="M10.9 28.6A13.8 13.8 0 0 1 10.2 24c0-1.6.3-3.1.7-4.6L3.4 13.6A23 23 0 0 0 1 24c0 3.7.9 7.2 2.4 10.4l7.5-5.8z" />
@@ -76,6 +76,11 @@ export function LoginScreen() {
     timer.current = setTimeout(() => router.replace('/home'), 1400);
   };
 
+  const skip = () => {
+    clearTimeout(timer.current);
+    router.replace('/home');
+  };
+
   return <View style={styles.root}>
     <StatusBar style="light" />
     <Animated.View style={[styles.frame, { width, maxWidth: '100%', transform: [{ translateY: rise }] }]}>
@@ -100,13 +105,16 @@ export function LoginScreen() {
         <IconButton icon={ArrowLeft} label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       </View>
 
-      <View style={[styles.panel, { paddingBottom: Math.max(bottom, 20) + 12 }]}>
+      <View style={[styles.panel, { paddingBottom: Math.max(bottom, 16) + 36 }]}>
         <Text style={styles.brand}>Fresh Spices</Text>
         <Text style={styles.title}>Sign in to continue</Text>
         <Text style={styles.copy}>Use Google to open the shop. This preview uses a sample button only.</Text>
         <Tap onPress={sampleLogin} accessibilityLabel="Continue with Google" style={styles.google}>
           <GoogleMark />
           <Text style={styles.googleText}>Continue with Google</Text>
+        </Tap>
+        <Tap onPress={skip} accessibilityLabel="Skip" style={styles.skip}>
+          <Text style={styles.skipText}>Skip</Text>
         </Tap>
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
       </View>
@@ -120,12 +128,14 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   top: { paddingHorizontal: 16 },
-  panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 12, width: '100%', maxWidth: 480, alignSelf: 'center' },
-  brand: { fontFamily: 'Praise', fontSize: 42, lineHeight: 48, color: '#E4F542' },
-  title: { fontFamily: font.bold, fontSize: 26, color: '#FFF' },
-  copy: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: '#E8E8E8', marginBottom: 6 },
-  google: { minHeight: 54, borderRadius: 28, backgroundColor: '#FFF', flexDirection: 'row',
-    alignItems: 'center', justifyContent: 'center', gap: 10 },
-  googleText: { fontFamily: font.semi, fontSize: 16, color: '#1F1F1F' },
-  message: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: '#E4F542', textAlign: 'center' },
+  panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 8, width: '100%', maxWidth: 480, alignSelf: 'center' },
+  brand: { fontFamily: 'Praise', fontSize: 34, lineHeight: 38, color: '#E4F542' },
+  title: { fontFamily: font.bold, fontSize: 20, color: '#FFF' },
+  copy: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#E8E8E8', marginBottom: 4 },
+  google: { minHeight: 46, borderRadius: 23, backgroundColor: '#FFF', flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 8 },
+  googleText: { fontFamily: font.semi, fontSize: 15, color: '#1F1F1F' },
+  skip: { minHeight: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  skipText: { fontFamily: font.medium, fontSize: 14, color: '#F4F4F4' },
+  message: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: '#E4F542', textAlign: 'center' },
 });

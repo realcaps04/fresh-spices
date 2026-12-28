@@ -16,27 +16,27 @@ const moveMs = 800;
 
 function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => void }) {
   const spin = useRef(new Animated.Value(0)).current;
-  const glow = useRef(new Animated.Value(0)).current;
+  const flash = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     let cancelled = false;
     const native = Platform.OS !== 'web';
 
     const pulse = () => {
-      glow.setValue(0);
+      flash.setValue(0);
       Animated.sequence([
-        Animated.timing(glow, {
+        Animated.timing(flash, {
           toValue: 1,
-          duration: 280,
-          easing: Easing.out(Easing.cubic),
+          duration: 80,
+          easing: Easing.out(Easing.quad),
           useNativeDriver: native,
           isInteraction: false,
         }),
-        Animated.delay(1800),
-        Animated.timing(glow, {
+        Animated.delay(50),
+        Animated.timing(flash, {
           toValue: 0,
-          duration: 700,
-          easing: Easing.inOut(Easing.cubic),
+          duration: 280,
+          easing: Easing.in(Easing.cubic),
           useNativeDriver: native,
           isInteraction: false,
         }),
@@ -62,9 +62,9 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
     return () => {
       cancelled = true;
       spin.stopAnimation();
-      glow.stopAnimation();
+      flash.stopAnimation();
     };
-  }, [glow, spin]);
+  }, [flash, spin]);
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
@@ -73,16 +73,17 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
       <View style={styles.ctaGlow} />
     </Animated.View>
     <Tap onPress={onPress} accessibilityLabel="Get Started" style={[styles.cta, compact && styles.ctaCompact]}>
-      <Animated.View pointerEvents="none" style={[styles.ctaInner, { opacity: glow }]}>
+      <Animated.View pointerEvents="none" style={[styles.ctaInner, { opacity: flash }]}>
         <Svg width="100%" height="100%">
           <Defs>
-            <RadialGradient id="getStartedInnerGlow" cx="50%" cy="50%" r="62%">
-              <Stop offset="0" stopColor={lime} stopOpacity="0.78" />
-              <Stop offset="0.42" stopColor={lime} stopOpacity="0.32" />
+            <RadialGradient id="getStartedLightFlash" cx="50%" cy="46%" r="68%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.96" />
+              <Stop offset="0.28" stopColor="#F7FFB0" stopOpacity="0.72" />
+              <Stop offset="0.62" stopColor={lime} stopOpacity="0.28" />
               <Stop offset="1" stopColor={lime} stopOpacity="0" />
             </RadialGradient>
           </Defs>
-          <Rect width="100%" height="100%" fill="url(#getStartedInnerGlow)" />
+          <Rect width="100%" height="100%" fill="url(#getStartedLightFlash)" />
         </Svg>
       </Animated.View>
       <Text style={[styles.ctaText, compact && styles.ctaTextCompact]}>Get Started</Text>
@@ -221,9 +222,9 @@ const styles = StyleSheet.create({
   ctaGlow: { width: '140%', height: 8, backgroundColor: lime },
   cta: { minHeight: 48, borderRadius: 22, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center',
     overflow: 'hidden' },
-  ctaInner: { ...StyleSheet.absoluteFill },
+  ctaInner: { ...StyleSheet.absoluteFill, zIndex: 1 },
   ctaCompact: { minHeight: 46 },
-  ctaText: { fontFamily: font.semi, fontSize: 16, letterSpacing: 0.3, color: '#FFF' },
+  ctaText: { fontFamily: font.semi, fontSize: 16, letterSpacing: 0.3, color: '#FFF', zIndex: 2 },
   ctaTextCompact: { fontSize: 15 },
   initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 28, paddingHorizontal: 4 },
   bang: { width: 12, height: 12, borderRadius: 6, borderWidth: 1, borderColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
