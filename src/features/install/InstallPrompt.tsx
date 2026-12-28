@@ -142,6 +142,10 @@ export function InstallPrompt() {
       else dismiss();
       return;
     }
+    if (help) {
+      dismiss();
+      return;
+    }
     setHelp(true);
   };
 
@@ -149,6 +153,7 @@ export function InstallPrompt() {
   const steps = ios
     ? 'Tap the Share button, then tap Add to Home Screen.'
     : 'Tap the browser menu, then tap Install app or Add to Home screen.';
+  const actionLabel = canPrompt ? 'Install app' : help ? 'Got it' : ios ? 'Add to Home Screen' : 'How to install';
 
   return <Modal transparent visible={visible} animationType="fade" onRequestClose={dismiss}>
     <View style={styles.backdrop}>
@@ -171,9 +176,7 @@ export function InstallPrompt() {
             <Text style={styles.laterText}>Not now</Text>
           </Tap>
           <Tap onPress={() => void install()} style={styles.install}>
-            <Text style={styles.installText}>
-              {canPrompt ? 'Install app' : ios ? 'Add to Home Screen' : help ? 'Got it' : 'Install app'}
-            </Text>
+            <Text style={styles.installText}>{actionLabel}</Text>
           </Tap>
         </View>
       </View>
