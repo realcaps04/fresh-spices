@@ -1,8 +1,18 @@
-import { ScrollViewStyleReset } from 'expo-router/html';
+import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 
+const serviceWorker = `
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js');
+  });
+}
+`;
+
 export default function Root({ children }: PropsWithChildren) {
-  return <html lang="en">
+  const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
+
+  return <html lang="en" {...htmlAttributes}>
     <head>
       <meta charSet="utf-8" />
       <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
@@ -10,12 +20,17 @@ export default function Root({ children }: PropsWithChildren) {
       <meta name="theme-color" content="#000000" />
       <meta name="mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
-      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+      <meta name="apple-mobile-web-app-status-bar-style" content="black" />
       <meta name="apple-mobile-web-app-title" content="Fresh Spices" />
       <link rel="manifest" href="/manifest.json" />
       <link rel="apple-touch-icon" href="/icon-192.png" />
+      <script dangerouslySetInnerHTML={{ __html: serviceWorker }} />
       <ScrollViewStyleReset />
+      {headNodes}
     </head>
-    <body style={{ backgroundColor: '#000000' }}>{children}</body>
+    <body {...bodyAttributes} style={{ backgroundColor: '#000000' }}>
+      {children}
+      {bodyNodes}
+    </body>
   </html>;
 }
