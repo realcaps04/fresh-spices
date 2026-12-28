@@ -23,7 +23,7 @@ export function LoginScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottom = useBottomInset();
-  const width = Math.min(windowWidth, 480);
+  const width = windowWidth;
   const [message, setMessage] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   top: { paddingHorizontal: 16 },
-  panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 12 },
+  panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 12, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { fontFamily: 'Praise', fontSize: 42, lineHeight: 48, color: '#E4F542' },
   title: { fontFamily: font.bold, fontSize: 26, color: '#FFF' },
   copy: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: '#E8E8E8', marginBottom: 6 },

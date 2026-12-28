@@ -56,7 +56,7 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
 const styles = StyleSheet.create({
   wrap: { backgroundColor: 'transparent', paddingTop: 26, marginTop: -26, alignItems: 'center', pointerEvents: 'box-none' },
   bar: { alignSelf: 'stretch', backgroundColor: '#25252B', borderTopLeftRadius: 28, borderTopRightRadius: 28 },
-  row: { flexDirection: 'row', height: 68, width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 8 },
+  row: { flexDirection: 'row', height: 68, width: '100%', paddingHorizontal: 8 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   centerRing: { position: 'absolute', top: 0, width: 76, height: 76, borderRadius: 38, backgroundColor: '#151517',
     alignItems: 'center', justifyContent: 'center' },

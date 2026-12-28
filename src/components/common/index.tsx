@@ -12,7 +12,7 @@ import { limit } from '@/utils/shopping';
 export function useLayout() {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const viewport = Math.min(760, width - insets.left - insets.right);
+  const viewport = width - insets.left - insets.right;
   const pad = viewport < 370 ? 14 : 20;
   const inner = viewport - 2 * pad;
   const columns = inner / fontScale < 255 ? 1 : inner >= 540 ? 3 : 2;
@@ -99,7 +99,7 @@ export function Screen({ children, title, back, right, footer }: PropsWithChildr
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.cream },
-  frame: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
+  frame: { flex: 1, width: '100%' },
   head: { minHeight: 64, paddingVertical: 6 },
   content: { paddingTop: 6, paddingBottom: 32, gap: 18 },
   footer: { backgroundColor: color.white, paddingVertical: 12, gap: 10 },

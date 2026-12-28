@@ -93,16 +93,17 @@ function WelcomePhotos({ width }: { width: number }) {
 export function WelcomeScreen() {
   const { width: windowWidth, height } = useWindowDimensions();
   const bottom = useBottomInset();
-  const width = Math.min(windowWidth, 480);
+  const width = windowWidth;
+  const contentWidth = Math.min(windowWidth, 480);
   const compact = height < 700;
-  const lift = Math.round(Math.min(150, Math.max(88, height * 0.16)));
+  const lift = Math.round(Math.min(116, Math.max(56, height * 0.11)));
 
   return <View style={styles.root}>
     <StatusBar style="light" />
     <View style={[styles.frame, { width }]}>
       <WelcomePhotos width={width} />
 
-      <View style={[styles.content, { bottom: lift, paddingBottom: Math.max(bottom, 16) + 8 }]}>
+      <View style={[styles.content, { width: contentWidth, left: (width - contentWidth) / 2, bottom: lift, paddingBottom: Math.max(bottom, 16) + 8 }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.fresh]}>Fresh</Text>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.spices]}>Spices</Text>
@@ -125,10 +126,10 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
-  photo: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: '68%', overflow: 'hidden' },
   track: { flexDirection: 'row', height: '100%' },
   preload: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '46%' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '52%' },
   content: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 28, alignItems: 'center' },
   title: { alignItems: 'center' },
   script: { fontFamily: 'Praise', fontSize: 64, lineHeight: 70, color: lime, paddingHorizontal: 8 },
@@ -143,8 +144,8 @@ const styles = StyleSheet.create({
   ctaCompact: { minHeight: 40 },
   ctaText: { fontFamily: font.semi, fontSize: 15, letterSpacing: 0.3, color: '#FFF' },
   ctaTextCompact: { fontSize: 14 },
-  initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 14, paddingHorizontal: 4 },
-  bang: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: lime, alignItems: 'center', justifyContent: 'center' },
-  bangText: { fontFamily: font.bold, fontSize: 13, lineHeight: 15, color: lime },
+  initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, paddingHorizontal: 4 },
+  bang: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: lime, alignItems: 'center', justifyContent: 'center' },
+  bangText: { fontFamily: font.bold, fontSize: 9, lineHeight: 11, color: lime },
   initiativeText: { flexShrink: 1, fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: lime, textAlign: 'center' },
 });
