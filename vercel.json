@@ -40,6 +40,7 @@
     { "source": "/sw.js", "destination": "/sw.js" },
     { "source": "/icon-192.png", "destination": "/icon-192.png" },
     { "source": "/icon-512.png", "destination": "/icon-512.png" },
+    { "source": "/splash-512.png", "destination": "/splash-512.png" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

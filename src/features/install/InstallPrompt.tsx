@@ -63,7 +63,7 @@ function prepareInstallSurface() {
   ensureHeadTag('link[rel="apple-touch-icon"]', () => {
     const link = document.createElement('link');
     link.rel = 'apple-touch-icon';
-    link.href = '/icon-192.png?v=2';
+    link.href = '/icon-192.png?v=3';
     return link;
   });
   ensureHeadTag('meta[name="theme-color"]', () => {

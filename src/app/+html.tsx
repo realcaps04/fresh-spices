@@ -23,7 +23,7 @@ export default function Root({ children }: PropsWithChildren) {
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <meta name="apple-mobile-web-app-title" content="Fresh Spices" />
       <link rel="manifest" href="/manifest.json" />
-      <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
+      <link rel="apple-touch-icon" href="/icon-192.png?v=3" />
       <script dangerouslySetInnerHTML={{ __html: `
         function syncAppHeight() {
           var viewport = window.visualViewport;
