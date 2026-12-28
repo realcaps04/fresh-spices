@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/common';
-import { currentVersion } from '@/constants/release';
-import { applyUpdate, findNewerRelease, type RemoteRelease } from '@/services/updates';
+import { applyUpdate, findNewerRelease, installedVersion, rememberRelease, type RemoteRelease } from '@/services/updates';
 import { font } from '@/theme';
 
 const lime = '#E4F542';
@@ -15,6 +14,9 @@ export function UpdatePrompt() {
   useEffect(() => {
     let cancelled = false;
     const check = () => {
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        void navigator.serviceWorker.getRegistration().then(registration => registration?.update());
+      }
       void findNewerRelease().then(next => {
         if (!cancelled && next) setRemote(next);
       });
@@ -51,6 +53,7 @@ export function UpdatePrompt() {
     setBusy(true);
     setError('');
     try {
+      rememberRelease(remote);
       await applyUpdate();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The update could not be applied.');
@@ -64,7 +67,7 @@ export function UpdatePrompt() {
         <Text style={styles.kicker}>UPDATE AVAILABLE</Text>
         <Text style={styles.title}>A new Fresh Spices version is ready</Text>
         <Text style={styles.body}>
-          Version {remote.version} is available. You are using {currentVersion}. Update now to get the latest screens.
+          Version {remote.version} is available. You are using {installedVersion()}. Update now to get the latest screens.
         </Text>
         {!!error && <Text style={styles.error}>{error}</Text>}
         <Tap onPress={() => void update()} disabled={busy} accessibilityLabel="Update now" style={styles.update}>
