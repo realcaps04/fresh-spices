@@ -29,6 +29,19 @@ GitHub stores the code. It does not install the app.
 
 A native Android install needs a later app build. This preview is not a Play Store release.
 
+## Updates on an installed phone app
+
+Each new push must raise the release number, or the installed app will not know an update exists.
+
+```bash
+npm run release
+git add public/version.json app.json src/constants/release.ts
+git commit -m "Release a new app version"
+git push
+```
+
+When the installed app opens, or comes back to the foreground, it checks `public/version.json`. If the published release is newer, the app shows an update popup.
+
 ## Checks
 
 ```bash

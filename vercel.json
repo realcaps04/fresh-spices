@@ -2,5 +2,8 @@
   "buildCommand": "npx expo export --platform web",
   "outputDirectory": "dist",
   "framework": null,
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/version.json", "destination": "/version.json" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

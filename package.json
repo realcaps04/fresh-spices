@@ -10,6 +10,7 @@
     "web": "expo start --web --port 8081 --localhost",
     "preview": "expo start --web --port 8081 --localhost",
     "export:web": "expo export --platform web",
+    "release": "node scripts/bump-release.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts"
   },
@@ -27,6 +28,7 @@
     "expo-router": "~58.1.2",
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
+    "expo-updates": "~58.0.25",
     "lucide-react-native": "1.96.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",

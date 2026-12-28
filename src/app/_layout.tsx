@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { UpdatePrompt } from '@/features/update/UpdatePrompt';
 import { useShop } from '@/store/shop';
 import { color } from '@/theme';
 
@@ -37,5 +38,6 @@ export default function RootLayout() {
       <Stack.Screen name="addresses" />
       <Stack.Screen name="legal/[page]" />
     </Stack>
+    <UpdatePrompt />
   </SafeAreaProvider>;
 }
