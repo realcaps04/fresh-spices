@@ -10,6 +10,9 @@ import { font } from '@/theme';
 
 const lime = '#E4F542';
 const chefPhoto = require('../../public/welcome-chef.webp');
+const cascadePhoto = require('../../public/welcome-cascade.webp');
+const slideMs = 4200;
+const moveMs = 800;
 
 function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => void }) {
   const spin = useRef(new Animated.Value(0)).current;
@@ -38,24 +41,41 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
   </View>;
 }
 
-export function WelcomeScreen() {
-  const { width: windowWidth, height } = useWindowDimensions();
-  const bottom = useBottomInset();
-  const width = Math.min(windowWidth, 480);
-  const compact = height < 700;
+function WelcomePhotos({ width }: { width: number }) {
+  const slide = useRef(new Animated.Value(0)).current;
+  const index = useRef(0);
 
-  return <View style={styles.root}>
-    <StatusBar style="light" />
-    <View style={[styles.frame, { width }]}>
-      <View style={styles.photo}>
-        <Image source={chefPhoto}
-          accessibilityLabel="Chef preparing a dish in a warm kitchen"
-          style={styles.fill} contentFit="cover" contentPosition="top"
-          cachePolicy="memory-disk" priority="high" transition={0} />
-        <Image source={require('../../public/login-spices.webp')}
-          accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-          style={styles.preload} cachePolicy="memory-disk" priority="low" transition={0} />
-        <View pointerEvents="none" style={styles.fade}>
+  useEffect(() => {
+    slide.setValue(0);
+    index.current = 0;
+    const timer = setInterval(() => {
+      index.current = index.current === 0 ? 1 : 0;
+      Animated.timing(slide, {
+        toValue: -index.current * width,
+        duration: moveMs,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: Platform.OS !== 'web',
+        isInteraction: false,
+      }).start();
+    }, slideMs);
+    return () => clearInterval(timer);
+  }, [slide, width]);
+
+  return <View style={styles.photo}>
+    <Animated.View style={[styles.track, { width: width * 2, transform: [{ translateX: slide }] }]}>
+      <Image source={chefPhoto}
+        accessibilityLabel="Chef preparing a dish in a warm kitchen"
+        style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
+        cachePolicy="memory-disk" priority="high" transition={0} />
+      <Image source={cascadePhoto}
+        accessibilityLabel="Chef sprinkling spices over a dish"
+        style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
+        cachePolicy="memory-disk" priority="high" transition={0} />
+    </Animated.View>
+    <Image source={require('../../public/login-spices.webp')}
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={styles.preload} cachePolicy="memory-disk" priority="low" transition={0} />
+    <View pointerEvents="none" style={styles.fade}>
           <Svg width="100%" height="100%">
             <Defs>
               <LinearGradient id="welcomeFade" x1="0" y1="0" x2="0" y2="1">
@@ -66,8 +86,20 @@ export function WelcomeScreen() {
             </Defs>
             <Rect width="100%" height="100%" fill="url(#welcomeFade)" />
           </Svg>
-        </View>
-      </View>
+    </View>
+  </View>;
+}
+
+export function WelcomeScreen() {
+  const { width: windowWidth, height } = useWindowDimensions();
+  const bottom = useBottomInset();
+  const width = Math.min(windowWidth, 480);
+  const compact = height < 700;
+
+  return <View style={styles.root}>
+    <StatusBar style="light" />
+    <View style={[styles.frame, { width }]}>
+      <WelcomePhotos width={width} />
 
       <View style={[styles.content, { paddingBottom: Math.max(bottom, 16) + 8 }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
@@ -86,8 +118,8 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
-  photo: { flex: 1, minHeight: 180 },
-  fill: { width: '100%', height: '100%' },
+  photo: { flex: 1, minHeight: 180, overflow: 'hidden' },
+  track: { flexDirection: 'row', height: '100%' },
   preload: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '28%' },
   content: { paddingHorizontal: 28, marginTop: -136, alignItems: 'center' },
