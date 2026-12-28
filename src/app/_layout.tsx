@@ -3,8 +3,9 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { InstallPrompt } from '@/features/install/InstallPrompt';
 import { UpdatePrompt } from '@/features/update/UpdatePrompt';
 import { useShop } from '@/store/shop';
@@ -12,7 +13,8 @@ import { color } from '@/theme';
 
 export default function RootLayout() {
   const load = useShop(s => s.load);
-  useFonts({
+  const catalogStatus = useShop(s => s.status);
+  const [fontsLoaded, fontError] = useFonts({
     Inter: Inter_400Regular,
     InterMedium: Inter_500Medium,
     InterSemi: Inter_600SemiBold,
@@ -23,6 +25,12 @@ export default function RootLayout() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void SplashScreen.hideAsync(); }, []);
 
+  if (!fontsLoaded && !fontError) {
+    return <SafeAreaProvider>
+      <SpiceLoader />
+    </SafeAreaProvider>;
+  }
+
   return <SafeAreaProvider>
     <StatusBar style="dark" />
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.cream } }}>
@@ -30,6 +38,7 @@ export default function RootLayout() {
       <Stack.Screen name="login" options={{
         animation: Platform.OS === 'web' ? 'none' : 'slide_from_bottom',
         animationDuration: 480,
+        contentStyle: { backgroundColor: '#000000' },
       }} />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="product/[id]" />
@@ -41,5 +50,12 @@ export default function RootLayout() {
     </Stack>
     <InstallPrompt />
     <UpdatePrompt />
+    {catalogStatus === 'loading' && <View style={styles.loading} pointerEvents="auto">
+      <SpiceLoader />
+    </View>}
   </SafeAreaProvider>;
 }
+
+const styles = StyleSheet.create({
+  loading: { ...StyleSheet.absoluteFill, zIndex: 40, backgroundColor: '#000000' },
+});

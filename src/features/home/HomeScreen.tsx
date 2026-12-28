@@ -1,10 +1,11 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { MapPin, ShieldCheck, Sparkles, Truck } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SearchField } from '@/components/common/SearchField';
 import { Button, Screen, Section, Tap } from '@/components/common';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
+import { SpiceImage } from '@/components/products/SpiceImage';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { brand } from '@/constants/brand';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
@@ -25,6 +26,7 @@ export function HomeScreen() {
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title={brand.name}>{gate}</Screen>;
 
   const byIds = (ids: string[]) => catalog.products.filter(p => ids.includes(p.id));
@@ -42,7 +44,7 @@ export function HomeScreen() {
       onPress={() => router.push({ pathname: '/shop', params: { q: query.trim() } })} /> : null}
 
     <View style={styles.hero}>
-      <Image source={require('../../../assets/hero.webp')} style={styles.heroImage} contentFit="cover" />
+      <SpiceImage source={require('../../../assets/hero.webp')} style={styles.heroImage} label="Idukki spices" />
       <View style={styles.heroCopy}>
         <Text style={styles.heroKicker}>FROM THE HIGHLANDS</Text>
         <Text style={styles.heroTitle}>Cardamom, pepper and the kitchen spices of Idukki.</Text>
@@ -55,7 +57,7 @@ export function HomeScreen() {
       {catalog.categories.map(category => {
         const photo = catalog.products.find(p => p.category === category)?.images[0];
         return <Tap key={category} onPress={() => router.push({ pathname: '/shop', params: { category } })} style={styles.cat}>
-          {photo && <Image source={photo} style={styles.catImage} contentFit="cover" />}
+          {photo && <SpiceImage source={photo} style={styles.catImage} label={category} />}
           <Text style={styles.catLabel}>{category}</Text>
         </Tap>;
       })}
@@ -103,6 +105,6 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 28, color: color.white, letterSpacing: -0.5 },
   cats: { gap: 10, paddingRight: 8 },
   cat: { width: 92, gap: 6 },
-  catImage: { width: 92, height: 92, borderRadius: 18, backgroundColor: color.pale },
+  catImage: { width: 92, height: 92, borderRadius: 18, backgroundColor: '#000000' },
   catLabel: { fontFamily: font.medium, fontSize: 12, color: color.ink, textAlign: 'center' },
 });

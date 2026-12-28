@@ -4,6 +4,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SearchField } from '@/components/common/SearchField';
 import { Choice, Empty, Screen } from '@/components/common';
 import { ProductGrid } from '@/components/products/ProductGrid';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { useCatalogGate } from '@/hooks/useCatalogGate';
 import { useShop } from '@/store/shop';
 import { ui } from '@/theme';
@@ -25,6 +26,7 @@ export function ShopScreen() {
   const results = useMemo(() => browse(source, query, category, sort, stockOnly),
     [source, query, category, sort, stockOnly]);
 
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title="Shop">{gate}</Screen>;
 
   return <Screen title="Shop">

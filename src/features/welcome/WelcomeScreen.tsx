@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useBottomInset } from '@/hooks/useBottomInset';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Tap } from '@/components/common';
 import { font } from '@/theme';
 
@@ -16,18 +16,55 @@ const moveMs = 800;
 
 function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => void }) {
   const spin = useRef(new Animated.Value(0)).current;
+  const glow = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    const loop = Animated.loop(Animated.timing(spin, {
-      toValue: 1,
-      duration: 7000,
-      easing: Easing.linear,
-      useNativeDriver: Platform.OS !== 'web',
-      isInteraction: false,
-    }));
-    loop.start();
-    return () => loop.stop();
-  }, [spin]);
+    let cancelled = false;
+    const native = Platform.OS !== 'web';
+
+    const pulse = () => {
+      glow.setValue(0);
+      Animated.sequence([
+        Animated.timing(glow, {
+          toValue: 1,
+          duration: 280,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: native,
+          isInteraction: false,
+        }),
+        Animated.delay(1800),
+        Animated.timing(glow, {
+          toValue: 0,
+          duration: 700,
+          easing: Easing.inOut(Easing.cubic),
+          useNativeDriver: native,
+          isInteraction: false,
+        }),
+      ]).start();
+    };
+
+    const runCycle = () => {
+      spin.setValue(0);
+      Animated.timing(spin, {
+        toValue: 1,
+        duration: 7000,
+        easing: Easing.linear,
+        useNativeDriver: native,
+        isInteraction: false,
+      }).start(({ finished }) => {
+        if (cancelled || !finished) return;
+        pulse();
+        runCycle();
+      });
+    };
+
+    runCycle();
+    return () => {
+      cancelled = true;
+      spin.stopAnimation();
+      glow.stopAnimation();
+    };
+  }, [glow, spin]);
 
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
@@ -36,6 +73,18 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
       <View style={styles.ctaGlow} />
     </Animated.View>
     <Tap onPress={onPress} accessibilityLabel="Get Started" style={[styles.cta, compact && styles.ctaCompact]}>
+      <Animated.View pointerEvents="none" style={[styles.ctaInner, { opacity: glow }]}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <RadialGradient id="getStartedInnerGlow" cx="50%" cy="50%" r="62%">
+              <Stop offset="0" stopColor={lime} stopOpacity="0.78" />
+              <Stop offset="0.42" stopColor={lime} stopOpacity="0.32" />
+              <Stop offset="1" stopColor={lime} stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#getStartedInnerGlow)" />
+        </Svg>
+      </Animated.View>
       <Text style={[styles.ctaText, compact && styles.ctaTextCompact]}>Get Started</Text>
     </Tap>
   </View>;
@@ -115,18 +164,22 @@ function WelcomeFade() {
 export function WelcomeScreen() {
   const { width: windowWidth, height } = useWindowDimensions();
   const bottom = useBottomInset();
-  const width = windowWidth;
-  const contentWidth = Math.min(windowWidth, 480);
-  const compact = height < 700;
-  const lift = Math.round(Math.min(116, Math.max(56, height * 0.11)));
+  const fallbackWidth = Platform.OS === 'web' && typeof window !== 'undefined' ? window.innerWidth : windowWidth;
+  const fallbackHeight = Platform.OS === 'web' && typeof window !== 'undefined' ? window.innerHeight : height;
+  const width = Math.round(windowWidth > 0 ? windowWidth : fallbackWidth);
+  const viewHeight = Math.round(height > 0 ? height : fallbackHeight);
+  const contentWidth = Math.min(width, 480);
+  const compact = viewHeight < 700;
+  const phone = width < 700;
+  const lift = phone ? 0 : Math.round(Math.min(116, Math.max(56, height * 0.11)));
 
   return <View style={styles.root}>
     <StatusBar style="light" />
-    <View style={[styles.frame, { width }]}>
+    <View style={[styles.frame, { width: '100%', maxWidth: width }]}>
       <WelcomePhotos width={width} />
       <WelcomeFade />
 
-      <View style={[styles.content, { width: contentWidth, left: (width - contentWidth) / 2, bottom: lift, paddingBottom: Math.max(bottom, 16) + 8 }]}>
+      <View style={[styles.content, { width: contentWidth, left: (width - contentWidth) / 2, bottom: lift, paddingBottom: Math.max(bottom, phone ? 14 : 16) }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.fresh]}>Fresh</Text>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.spices]}>Spices</Text>
@@ -134,7 +187,10 @@ export function WelcomeScreen() {
         <Text style={styles.body}>
           Discover real fresh spices delivered straight to your door from our own idukki plantations
         </Text>
-        <GetStarted compact={compact} onPress={() => router.push('/login')} />
+        <GetStarted compact={compact} onPress={() => {
+          if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') sessionStorage.setItem('fresh-spices:login-rise', '1');
+          router.push('/login');
+        }} />
         <View style={styles.initiative}>
           <Tap accessibilityLabel="An initiative from the farmers of Idukki" style={styles.bang}>
             <Text style={styles.bangText}>!</Text>
@@ -163,12 +219,14 @@ const styles = StyleSheet.create({
   ctaWrap: { alignSelf: 'center', width: 228, borderRadius: 24, padding: 2, overflow: 'hidden', backgroundColor: '#2C2C26' },
   ctaSpin: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   ctaGlow: { width: '140%', height: 8, backgroundColor: lime },
-  cta: { minHeight: 48, borderRadius: 22, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center' },
+  cta: { minHeight: 48, borderRadius: 22, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center',
+    overflow: 'hidden' },
+  ctaInner: { ...StyleSheet.absoluteFill },
   ctaCompact: { minHeight: 46 },
   ctaText: { fontFamily: font.semi, fontSize: 16, letterSpacing: 0.3, color: '#FFF' },
   ctaTextCompact: { fontSize: 15 },
-  initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, paddingHorizontal: 4 },
-  bang: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: lime, alignItems: 'center', justifyContent: 'center' },
-  bangText: { fontFamily: font.bold, fontSize: 9, lineHeight: 11, color: lime },
-  initiativeText: { flexShrink: 1, fontFamily: font.regular, fontSize: 12, lineHeight: 16, color: lime, textAlign: 'center' },
+  initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 28, paddingHorizontal: 4 },
+  bang: { width: 12, height: 12, borderRadius: 6, borderWidth: 1, borderColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
+  bangText: { fontFamily: font.bold, fontSize: 8, lineHeight: 10, color: '#FFF' },
+  initiativeText: { flexShrink: 1, fontFamily: font.regular, fontSize: 10, lineHeight: 13, color: '#FFF', textAlign: 'center' },
 });

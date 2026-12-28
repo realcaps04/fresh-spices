@@ -24,30 +24,50 @@ function slideDistance(height: number) {
   return height;
 }
 
+function shouldRiseOnOpen() {
+  if (Platform.OS !== 'web' || typeof sessionStorage === 'undefined') return false;
+  return sessionStorage.getItem('fresh-spices:login-rise') === '1';
+}
+
 export function LoginScreen() {
   const { width: windowWidth, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottom = useBottomInset();
-  const width = windowWidth;
+  const width = Math.round(windowWidth > 0 ? windowWidth : (Platform.OS === 'web' && typeof window !== 'undefined' ? window.innerWidth : windowWidth));
   const [message, setMessage] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const rise = useRef(new Animated.Value(Platform.OS === 'web' ? slideDistance(height) : 0)).current;
+  const riseOnOpen = useRef(shouldRiseOnOpen()).current;
+  const rise = useRef(new Animated.Value(riseOnOpen ? slideDistance(height) : 0)).current;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
+    if (!riseOnOpen) {
+      rise.setValue(0);
+      return;
+    }
     const distance = slideDistance(height);
     const started = Date.now();
     const duration = 560;
     rise.setValue(distance);
-    const timer = setInterval(() => {
+    const slide = setInterval(() => {
       const progress = Math.min(1, (Date.now() - started) / duration);
       const eased = 1 - (1 - progress) ** 3;
       rise.setValue(distance * (1 - eased));
-      if (progress >= 1) clearInterval(timer);
+      if (progress >= 1) {
+        clearInterval(slide);
+        sessionStorage.removeItem('fresh-spices:login-rise');
+      }
     }, 16);
-    return () => clearInterval(timer);
+    const failSafe = setTimeout(() => {
+      rise.setValue(0);
+      sessionStorage.removeItem('fresh-spices:login-rise');
+    }, duration + 400);
+    return () => {
+      clearInterval(slide);
+      clearTimeout(failSafe);
+    };
   }, [rise]);
 
   const sampleLogin = () => {
@@ -58,7 +78,7 @@ export function LoginScreen() {
 
   return <View style={styles.root}>
     <StatusBar style="light" />
-    <Animated.View style={[styles.frame, { width, transform: [{ translateY: rise }] }]}>
+    <Animated.View style={[styles.frame, { width, maxWidth: '100%', transform: [{ translateY: rise }] }]}>
       <Image source={require('../../public/login-chef.webp')}
         accessibilityLabel="Chef holding a bowl of spices in a warm kitchen"
         style={styles.fill} contentFit="cover" contentPosition="top"
@@ -95,8 +115,8 @@ export function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', overflow: 'hidden' },
-  frame: { flex: 1, height: '100%', backgroundColor: '#000', overflow: 'hidden' },
+  root: { flex: 1, width: '100%', backgroundColor: '#000', alignItems: 'center', overflow: 'hidden' },
+  frame: { flex: 1, width: '100%', height: '100%', backgroundColor: '#000', overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   top: { paddingHorizontal: 16 },

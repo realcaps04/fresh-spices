@@ -1,8 +1,9 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import { Button, Empty, IconButton, Screen, Stepper } from '@/components/common';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
+import { SpiceImage } from '@/components/products/SpiceImage';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
 import { useCart, useShop } from '@/store/shop';
 import { ui } from '@/theme';
@@ -12,6 +13,7 @@ export function CartScreen() {
   const gate = useCatalogGate();
   const items = useCart();
   const change = useShop(s => s.change);
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title="Cart">{gate}</Screen>;
 
   const total = subtotal(items);
@@ -31,7 +33,8 @@ export function CartScreen() {
     {items.map(item =>
       <View key={`${item.id}:${item.grams}`} style={ui.panel}>
         <View style={ui.row}>
-          <Image source={item.product.images[0]} style={{ width: 72, height: 72, borderRadius: 14 }} contentFit="cover" />
+          <SpiceImage source={item.product.images[0]} label={item.product.name}
+            style={{ width: 72, height: 72, borderRadius: 14 }} />
           <View style={ui.fill}>
             <Text style={ui.label}>{item.product.name}</Text>
             <Text style={ui.small}>{weight(item.grams)} · {money(item.price)}</Text>

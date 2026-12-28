@@ -22,7 +22,7 @@ export function useLayout() {
 type TapProps = Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> };
 export function Tap({ style, ...props }: TapProps) {
   return <Pressable accessibilityRole="button" {...props}
-    style={({ pressed }) => [style, (pressed || props.disabled) && styles.dim]} />;
+    style={({ pressed }) => [styles.tap, style, (pressed || props.disabled) && styles.dim]} />;
 }
 
 type Action = { label: string; onPress: () => void; disabled?: boolean; icon?: LucideIcon };
@@ -103,6 +103,7 @@ const styles = StyleSheet.create({
   head: { minHeight: 64, paddingVertical: 6 },
   content: { paddingTop: 6, paddingBottom: 32, gap: 18 },
   footer: { backgroundColor: color.white, paddingVertical: 12, gap: 10 },
+  tap: { borderWidth: 0, borderColor: 'transparent' },
   dim: { opacity: 0.55 },
   center: { textAlign: 'center', flexShrink: 1 },
   button: { backgroundColor: color.green, minHeight: 52, borderRadius: 16, paddingHorizontal: 18,

@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { Empty, Screen } from '@/components/common';
 import { ProductGrid } from '@/components/products/ProductGrid';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { useCatalogGate } from '@/hooks/useCatalogGate';
 import { useShop } from '@/store/shop';
 
@@ -8,6 +9,7 @@ export function SavedScreen() {
   const gate = useCatalogGate();
   const products = useShop(s => s.catalog.products);
   const saved = useShop(s => s.saved);
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title="Saved">{gate}</Screen>;
 
   const items = products.filter(p => saved.includes(p.id));

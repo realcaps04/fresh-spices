@@ -1,0 +1,13 @@
+---
+description: Keep app buttons free of extra browser or default borders
+alwaysApply: true
+---
+
+# Button borders
+
+Filled buttons must not show an extra border, outline, or native browser button frame.
+
+- Build tappable controls with `Tap` from `@/components/common`.
+- Leave the default `Tap` border at `0`. Add a border only when the design explicitly needs one, such as `Later`, outline buttons, chips, and search fields.
+- Do not rely on the browser default `<button>` look. Web buttons must keep `appearance: none` and no focus outline.
+- When adding a new button, check the rendered control on web and confirm no extra rim appears around the fill.

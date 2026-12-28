@@ -1,8 +1,8 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Heart } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/common';
+import { SpiceImage } from '@/components/products/SpiceImage';
 import { useShop } from '@/store/shop';
 import { color, font, ui } from '@/theme';
 import type { Product } from '@/types/catalog';
@@ -16,7 +16,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
 
   return <View style={[styles.card, { width }]}>
     <Tap onPress={() => router.push(`/product/${product.id}`)} accessibilityLabel={`Open ${product.name}`}>
-      <Image source={product.images[0]} style={styles.image} contentFit="cover" accessibilityLabel={product.name} />
+      <SpiceImage source={product.images[0]} style={styles.image} label={product.name} />
     </Tap>
     <View style={styles.body}>
       <View style={ui.between}>
@@ -40,7 +40,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
 
 const styles = StyleSheet.create({
   card: { backgroundColor: color.white, borderRadius: 18, overflow: 'hidden' },
-  image: { width: '100%', height: 148, backgroundColor: color.pale },
+  image: { width: '100%', height: 148, backgroundColor: '#000000' },
   body: { padding: 12, gap: 8 },
   heart: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: font.semi, fontSize: 15, color: color.ink, flex: 1 },

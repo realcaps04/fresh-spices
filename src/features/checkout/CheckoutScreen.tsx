@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { Text, TextInput, View } from 'react-native';
 import { z } from 'zod';
 import { Button, Choice, Empty, Screen } from '@/components/common';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { useCatalogGate } from '@/hooks/useCatalogGate';
 import { useCart } from '@/store/shop';
 import { color, ui } from '@/theme';
@@ -30,6 +31,7 @@ export function CheckoutScreen() {
     defaultValues: { name: '', phone: '', email: '', line1: '', city: '', state: 'Kerala', pincode: '' },
   });
 
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title="Checkout" back>{gate}</Screen>;
   if (!items.length) {
     return <Screen title="Checkout" back>

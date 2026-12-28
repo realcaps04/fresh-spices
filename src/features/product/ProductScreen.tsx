@@ -1,10 +1,11 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Button, Choice, Empty, Screen, Section, Stepper } from '@/components/common';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { brand } from '@/constants/brand';
+import { SpiceLoader } from '@/components/common/SpiceLoader';
+import { SpiceImage } from '@/components/products/SpiceImage';
 import { useCatalogGate } from '@/hooks/useCatalogGate';
 import { useShop } from '@/store/shop';
 import { ui } from '@/theme';
@@ -20,6 +21,7 @@ export function ProductScreen() {
   const [count, setCount] = useState(1);
   const [photo, setPhoto] = useState(0);
 
+  if (gate === 'loading') return <SpiceLoader />;
   if (gate) return <Screen title="Product" back>{gate}</Screen>;
   if (!product) {
     return <Screen title="Product" back>
@@ -39,7 +41,8 @@ export function ProductScreen() {
     <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}
       onMomentumScrollEnd={e => setPhoto(Math.round(e.nativeEvent.contentOffset.x / e.nativeEvent.layoutMeasurement.width))}>
       {product.images.map((image, index) =>
-        <Image key={index} source={image} style={{ width: 320, height: 280, borderRadius: 20 }} contentFit="cover" />)}
+        <SpiceImage key={index} source={image} label={product.name}
+          style={{ width: 320, height: 280, borderRadius: 20 }} />)}
     </ScrollView>
     <Text style={ui.small}>Photo {photo + 1} of {product.images.length}</Text>
     <Text style={ui.title}>{product.name}</Text>
