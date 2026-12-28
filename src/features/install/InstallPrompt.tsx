@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@/hooks/useBottomInset';
 import { Tap } from '@/components/common';
 import { font } from '@/theme';
 
@@ -64,7 +63,7 @@ function prepareInstallSurface() {
   ensureHeadTag('link[rel="apple-touch-icon"]', () => {
     const link = document.createElement('link');
     link.rel = 'apple-touch-icon';
-    link.href = '/icon-192.png';
+    link.href = '/icon-192.png?v=2';
     return link;
   });
   ensureHeadTag('meta[name="theme-color"]', () => {
@@ -80,12 +79,12 @@ function prepareInstallSurface() {
     return meta;
   });
   if ('serviceWorker' in navigator) {
-    void navigator.serviceWorker.register('/sw.js');
+    void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registration => registration.update());
   }
 }
 
 export function InstallPrompt() {
-  const insets = useSafeAreaInsets();
+  const bottom = useBottomInset();
   const [visible, setVisible] = useState(false);
   const [help, setHelp] = useState(false);
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null);
@@ -157,18 +156,15 @@ export function InstallPrompt() {
 
   return <Modal transparent visible={visible} animationType="fade" onRequestClose={dismiss}>
     <View style={styles.backdrop}>
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+      <View style={[styles.sheet, { paddingBottom: Math.max(bottom, 16) }]}>
         <View style={styles.handle} />
-        <View style={styles.row}>
-          <Image source={{ uri: '/icon-192.png' }} style={styles.icon} contentFit="cover" />
-          <View style={styles.copy}>
-            <Text style={styles.title}>Install Fresh Spices</Text>
-            <Text style={styles.body}>
-              {canPrompt
-                ? 'Install the app on this phone for quicker access.'
-                : 'Add Fresh Spices to your home screen.'}
-            </Text>
-          </View>
+        <View style={styles.copy}>
+          <Text style={styles.title}>Install Fresh Spices</Text>
+          <Text style={styles.body}>
+            {canPrompt
+              ? 'Install the app on this phone for quicker access.'
+              : 'Add Fresh Spices to your home screen.'}
+          </Text>
         </View>
         {help && <Text style={styles.help}>{steps}</Text>}
         <View style={styles.actions}>
@@ -189,9 +185,7 @@ const styles = StyleSheet.create({
   sheet: { backgroundColor: '#111111', borderTopLeftRadius: 24, borderTopRightRadius: 24,
     paddingHorizontal: 18, paddingTop: 10, gap: 14, borderWidth: 1, borderColor: '#2A2A2A' },
   handle: { alignSelf: 'center', width: 42, height: 4, borderRadius: 2, backgroundColor: '#3A3A3A', marginBottom: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 52, height: 52, borderRadius: 14, backgroundColor: '#1C2A1C' },
-  copy: { flex: 1, gap: 4 },
+  copy: { gap: 4 },
   title: { fontFamily: font.semi, fontSize: 18, color: '#FFFFFF' },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: '#C8C8C8' },
   help: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, color: '#E4F542' },

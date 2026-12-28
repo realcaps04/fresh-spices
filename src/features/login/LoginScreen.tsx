@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@/hooks/useBottomInset';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { IconButton, Tap } from '@/components/common';
 import { ArrowLeft } from 'lucide-react-native';
@@ -21,6 +22,7 @@ function GoogleMark() {
 export function LoginScreen() {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const bottom = useBottomInset();
   const width = Math.min(windowWidth, 480);
   const [message, setMessage] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -36,9 +38,10 @@ export function LoginScreen() {
   return <View style={styles.root}>
     <StatusBar style="light" />
     <View style={[styles.frame, { width }]}>
-      <Image source={require('../../public/Moody Overhead Spice Arrangement.png')}
+      <Image source={require('../../public/login-spices.webp')}
         accessibilityLabel="Spices arranged on a dark surface"
-        style={styles.fill} contentFit="cover" contentPosition="top" />
+        style={styles.fill} contentFit="cover" contentPosition="top"
+        cachePolicy="memory-disk" priority="high" transition={0} />
       <View pointerEvents="none" style={styles.fade}>
         <Svg width="100%" height="100%">
           <Defs>
@@ -56,7 +59,7 @@ export function LoginScreen() {
         <IconButton icon={ArrowLeft} label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
       </View>
 
-      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 20) + 12 }]}>
+      <View style={[styles.panel, { paddingBottom: Math.max(bottom, 20) + 12 }]}>
         <Text style={styles.brand}>Fresh Spices</Text>
         <Text style={styles.title}>Sign in to continue</Text>
         <Text style={styles.copy}>Use Google to open the shop. This preview uses a sample button only.</Text>

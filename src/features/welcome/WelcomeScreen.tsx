@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@/hooks/useBottomInset';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Tap } from '@/components/common';
 import { font } from '@/theme';
 
 const lime = '#E4F542';
+const chefPhoto = require('../../public/welcome-chef.webp');
 
 function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => void }) {
   const spin = useRef(new Animated.Value(0)).current;
@@ -39,7 +40,7 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
 
 export function WelcomeScreen() {
   const { width: windowWidth, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
+  const bottom = useBottomInset();
   const width = Math.min(windowWidth, 480);
   const compact = height < 700;
 
@@ -47,9 +48,13 @@ export function WelcomeScreen() {
     <StatusBar style="light" />
     <View style={[styles.frame, { width }]}>
       <View style={styles.photo}>
-        <Image source={require('../../public/Focused Chef in a Warm Kitchen.png')}
+        <Image source={chefPhoto}
           accessibilityLabel="Chef preparing a dish in a warm kitchen"
-          style={styles.fill} contentFit="cover" contentPosition="top" />
+          style={styles.fill} contentFit="cover" contentPosition="top"
+          cachePolicy="memory-disk" priority="high" transition={0} />
+        <Image source={require('../../public/login-spices.webp')}
+          accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          style={styles.preload} cachePolicy="memory-disk" priority="low" transition={0} />
         <View pointerEvents="none" style={styles.fade}>
           <Svg width="100%" height="100%">
             <Defs>
@@ -64,7 +69,7 @@ export function WelcomeScreen() {
         </View>
       </View>
 
-      <View style={[styles.content, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+      <View style={[styles.content, { paddingBottom: Math.max(bottom, 16) + 8 }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.fresh]}>Fresh</Text>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.spices]}>Spices</Text>
@@ -83,6 +88,7 @@ const styles = StyleSheet.create({
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
   photo: { flex: 1, minHeight: 180 },
   fill: { width: '100%', height: '100%' },
+  preload: { position: 'absolute', width: 1, height: 1, opacity: 0 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '28%' },
   content: { paddingHorizontal: 28, marginTop: -136, alignItems: 'center' },
   title: { alignItems: 'center' },

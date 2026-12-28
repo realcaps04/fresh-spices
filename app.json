@@ -3,7 +3,7 @@
     "name": "Fresh Spices",
     "slug": "fresh-spices-idukki",
     "scheme": "freshspices",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -30,7 +30,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "in.freshspices.idukki.shop.preview",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "permissions": [],
       "blockedPermissions": [
@@ -42,7 +42,7 @@
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",
-        "backgroundColor": "#24452F"
+        "backgroundColor": "#000C09"
       }
     },
     "plugins": [
@@ -51,7 +51,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#24452F",
+          "backgroundColor": "#000C09",
           "image": "./assets/foreground.png",
           "imageWidth": 180
         }

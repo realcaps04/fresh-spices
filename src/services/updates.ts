@@ -36,6 +36,7 @@ export async function applyUpdate() {
   if (Platform.OS === 'web' && typeof location !== 'undefined') {
     location.reload();
     return;
+    return;
   }
   if (Updates.isEnabled) {
     const check = await Updates.checkForUpdateAsync();

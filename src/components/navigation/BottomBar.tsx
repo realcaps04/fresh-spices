@@ -2,6 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Heart, House, ScanLine, Search, UserRound, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { Tap } from '@/components/common';
+import { bottomInset } from '@/hooks/useBottomInset';
 import { useCart } from '@/store/shop';
 import { font } from '@/theme';
 
@@ -35,7 +36,7 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   };
 
   return <View style={styles.wrap}>
-    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
+    <View style={[styles.bar, { paddingBottom: bottomInset(insets.bottom) }]}>
       <View style={styles.row}>
         {left.map(item)}
         <View style={styles.item} />
