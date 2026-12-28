@@ -1,0 +1,87 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import { IconButton, Tap } from '@/components/common';
+import { ArrowLeft } from 'lucide-react-native';
+import { font } from '@/theme';
+
+function GoogleMark() {
+  return <Svg width={20} height={20} viewBox="0 0 48 48">
+    <Path fill="#4285F4" d="M46 24.5c0-1.6-.1-2.7-.4-3.9H24v7.4h12.7c-.3 2.1-1.6 5.2-4.7 7.3l7.2 5.6C43.7 36.6 46 31.1 46 24.5z" />
+    <Path fill="#34A853" d="M24 47c6.2 0 11.4-2 15.2-5.5l-7.2-5.6c-2 1.4-4.6 2.3-8 2.3-6.1 0-11.3-4-13.1-9.6l-7.5 5.8C7.3 41.8 15 47 24 47z" />
+    <Path fill="#FBBC05" d="M10.9 28.6A13.8 13.8 0 0 1 10.2 24c0-1.6.3-3.1.7-4.6L3.4 13.6A23 23 0 0 0 1 24c0 3.7.9 7.2 2.4 10.4l7.5-5.8z" />
+    <Path fill="#EA4335" d="M24 9.5c4.3 0 7.3 1.9 9 3.4l6.5-6.4C35.4 2.7 30.2.5 24 .5 15 .5 7.3 5.7 3.4 13.6l7.5 5.8C12.7 13.5 17.9 9.5 24 9.5z" />
+  </Svg>;
+}
+
+export function LoginScreen() {
+  const { width: windowWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const width = Math.min(windowWidth, 480);
+  const [message, setMessage] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const sampleLogin = () => {
+    if (message) return;
+    setMessage('Sample login only. Google sign-in is not connected yet.');
+    timer.current = setTimeout(() => router.replace('/home'), 1400);
+  };
+
+  return <View style={styles.root}>
+    <StatusBar style="light" />
+    <View style={[styles.frame, { width }]}>
+      <Image source={require('../../public/Moody Overhead Spice Arrangement.png')}
+        accessibilityLabel="Spices arranged on a dark surface"
+        style={styles.fill} contentFit="cover" contentPosition="top" />
+      <View pointerEvents="none" style={styles.fade}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="loginFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000" stopOpacity="0.15" />
+              <Stop offset="0.55" stopColor="#000" stopOpacity="0.55" />
+              <Stop offset="1" stopColor="#000" stopOpacity="0.92" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#loginFade)" />
+        </Svg>
+      </View>
+
+      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
+        <IconButton icon={ArrowLeft} label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
+      </View>
+
+      <View style={[styles.panel, { paddingBottom: Math.max(insets.bottom, 20) + 12 }]}>
+        <Text style={styles.brand}>Fresh Spices</Text>
+        <Text style={styles.title}>Sign in to continue</Text>
+        <Text style={styles.copy}>Use Google to open the shop. This preview uses a sample button only.</Text>
+        <Tap onPress={sampleLogin} accessibilityLabel="Continue with Google" style={styles.google}>
+          <GoogleMark />
+          <Text style={styles.googleText}>Continue with Google</Text>
+        </Tap>
+        {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
+      </View>
+    </View>
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
+  frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
+  fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  top: { paddingHorizontal: 16 },
+  panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 12 },
+  brand: { fontFamily: 'Praise', fontSize: 42, lineHeight: 48, color: '#E4F542' },
+  title: { fontFamily: font.bold, fontSize: 26, color: '#FFF' },
+  copy: { fontFamily: font.regular, fontSize: 14, lineHeight: 20, color: '#E8E8E8', marginBottom: 6 },
+  google: { minHeight: 54, borderRadius: 28, backgroundColor: '#FFF', flexDirection: 'row',
+    alignItems: 'center', justifyContent: 'center', gap: 10 },
+  googleText: { fontFamily: font.semi, fontSize: 16, color: '#1F1F1F' },
+  message: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, color: '#E4F542', textAlign: 'center' },
+});

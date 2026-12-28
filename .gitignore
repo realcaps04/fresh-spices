@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+expo-env.d.ts
+*.log
+*.jks
+*.keystore
+*.p8
+*.p12
+.env*
+.DS_Store
