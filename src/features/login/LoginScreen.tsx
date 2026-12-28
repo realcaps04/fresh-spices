@@ -38,18 +38,16 @@ export function LoginScreen() {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const distance = slideDistance(height);
-    const started = performance.now();
+    const started = Date.now();
     const duration = 560;
-    let frame = 0;
     rise.setValue(distance);
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / duration);
+    const timer = setInterval(() => {
+      const progress = Math.min(1, (Date.now() - started) / duration);
       const eased = 1 - (1 - progress) ** 3;
       rise.setValue(distance * (1 - eased));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+      if (progress >= 1) clearInterval(timer);
+    }, 16);
+    return () => clearInterval(timer);
   }, [rise]);
 
   const sampleLogin = () => {
