@@ -37,6 +37,10 @@ export default function Root({ children }: PropsWithChildren) {
           user-select: text;
           -webkit-touch-callout: default;
         }
+        @keyframes fresh-login-rise {
+          from { transform: translate3d(0, 100%, 0); }
+          to { transform: translate3d(0, 0, 0); }
+        }
       ` }} />
       {headNodes}
     </head>
