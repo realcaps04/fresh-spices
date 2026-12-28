@@ -35,8 +35,8 @@ function GetStarted({ compact, onPress }: { compact: boolean; onPress: () => voi
     <Animated.View pointerEvents="none" style={[styles.ctaSpin, { transform: [{ rotate }] }]}>
       <View style={styles.ctaGlow} />
     </Animated.View>
-    <Tap onPress={onPress} accessibilityLabel="Get Started" style={[styles.cta, compact && { minHeight: 48 }]}>
-      <Text style={[styles.ctaText, compact && { fontSize: 18 }]}>Get Started</Text>
+    <Tap onPress={onPress} accessibilityLabel="Get Started" style={[styles.cta, compact && styles.ctaCompact]}>
+      <Text style={[styles.ctaText, compact && styles.ctaTextCompact]}>Get Started</Text>
     </Tap>
   </View>;
 }
@@ -95,13 +95,14 @@ export function WelcomeScreen() {
   const bottom = useBottomInset();
   const width = Math.min(windowWidth, 480);
   const compact = height < 700;
+  const lift = Math.round(Math.min(150, Math.max(88, height * 0.16)));
 
   return <View style={styles.root}>
     <StatusBar style="light" />
     <View style={[styles.frame, { width }]}>
       <WelcomePhotos width={width} />
 
-      <View style={[styles.content, { paddingBottom: Math.max(bottom, 16) + 8 }]}>
+      <View style={[styles.content, { bottom: lift, paddingBottom: Math.max(bottom, 16) + 8 }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.fresh]}>Fresh</Text>
           <Text style={[styles.script, compact && styles.scriptSmall, styles.spices]}>Spices</Text>
@@ -118,20 +119,22 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
-  photo: { flex: 1, minHeight: 180, overflow: 'hidden' },
+  photo: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   track: { flexDirection: 'row', height: '100%' },
   preload: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '28%' },
-  content: { paddingHorizontal: 28, marginTop: -136, alignItems: 'center' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '46%' },
+  content: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 28, alignItems: 'center' },
   title: { alignItems: 'center' },
   script: { fontFamily: 'Praise', fontSize: 64, lineHeight: 70, color: lime, paddingHorizontal: 8 },
   scriptSmall: { fontSize: 48, lineHeight: 54 },
   fresh: { marginRight: 64 },
   spices: { marginLeft: 64, marginTop: -22 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: lime, textAlign: 'center', marginTop: 10, marginBottom: 22 },
-  ctaWrap: { alignSelf: 'stretch', marginHorizontal: 24, borderRadius: 30, padding: 2, overflow: 'hidden', backgroundColor: '#2C2C26' },
+  ctaWrap: { alignSelf: 'center', width: 196, borderRadius: 22, padding: 2, overflow: 'hidden', backgroundColor: '#2C2C26' },
   ctaSpin: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  ctaGlow: { width: '140%', height: 10, backgroundColor: lime },
-  cta: { minHeight: 56, borderRadius: 28, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center' },
-  ctaText: { fontFamily: font.semi, fontSize: 20, letterSpacing: 0.8, color: '#FFF' },
+  ctaGlow: { width: '140%', height: 8, backgroundColor: lime },
+  cta: { minHeight: 42, borderRadius: 20, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center' },
+  ctaCompact: { minHeight: 40 },
+  ctaText: { fontFamily: font.semi, fontSize: 15, letterSpacing: 0.3, color: '#FFF' },
+  ctaTextCompact: { fontSize: 14 },
 });
