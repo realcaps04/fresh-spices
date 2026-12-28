@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { InstallPrompt } from '@/features/install/InstallPrompt';
 import { UpdatePrompt } from '@/features/update/UpdatePrompt';
@@ -26,7 +27,10 @@ export default function RootLayout() {
     <StatusBar style="dark" />
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.cream } }}>
       <Stack.Screen name="index" />
-      <Stack.Screen name="login" />
+      <Stack.Screen name="login" options={{
+        animation: Platform.OS === 'web' ? 'none' : 'slide_from_bottom',
+        animationDuration: 480,
+      }} />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="product/[id]" />
       <Stack.Screen name="checkout" />

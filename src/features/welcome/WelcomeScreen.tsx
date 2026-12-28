@@ -72,7 +72,7 @@ function WelcomePhotos({ width }: { width: number }) {
         style={{ width, height: '100%' }} contentFit="cover" contentPosition="top"
         cachePolicy="memory-disk" priority="high" transition={0} />
     </Animated.View>
-    <Image source={require('../../public/login-spices.webp')}
+    <Image source={require('../../public/login-chef.webp')}
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={styles.preload} cachePolicy="memory-disk" priority="low" transition={0} />
   </View>;

@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
@@ -20,14 +20,26 @@ function GoogleMark() {
 }
 
 export function LoginScreen() {
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const bottom = useBottomInset();
   const width = windowWidth;
   const [message, setMessage] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const rise = useRef(new Animated.Value(Platform.OS === 'web' ? height : 0)).current;
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    Animated.timing(rise, {
+      toValue: 0,
+      duration: 520,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+      isInteraction: false,
+    }).start();
+  }, [rise]);
 
   const sampleLogin = () => {
     if (message) return;
@@ -37,9 +49,9 @@ export function LoginScreen() {
 
   return <View style={styles.root}>
     <StatusBar style="light" />
-    <View style={[styles.frame, { width }]}>
-      <Image source={require('../../public/login-spices.webp')}
-        accessibilityLabel="Spices arranged on a dark surface"
+    <Animated.View style={[styles.frame, { width, transform: [{ translateY: rise }] }]}>
+      <Image source={require('../../public/login-chef.webp')}
+        accessibilityLabel="Chef holding a bowl of spices in a warm kitchen"
         style={styles.fill} contentFit="cover" contentPosition="top"
         cachePolicy="memory-disk" priority="high" transition={0} />
       <View pointerEvents="none" style={styles.fade}>
@@ -69,12 +81,12 @@ export function LoginScreen() {
         </Tap>
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
       </View>
-    </View>
+    </Animated.View>
   </View>;
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
+  root: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', overflow: 'hidden' },
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
