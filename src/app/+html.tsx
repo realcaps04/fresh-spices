@@ -26,6 +26,18 @@ export default function Root({ children }: PropsWithChildren) {
       <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
       <script dangerouslySetInnerHTML={{ __html: serviceWorker }} />
       <ScrollViewStyleReset />
+      <style dangerouslySetInnerHTML={{ __html: `
+        body, body * {
+          -webkit-user-select: none;
+          user-select: none;
+          -webkit-touch-callout: none;
+        }
+        input, textarea, [contenteditable="true"] {
+          -webkit-user-select: text;
+          user-select: text;
+          -webkit-touch-callout: default;
+        }
+      ` }} />
       {headNodes}
     </head>
     <body {...bodyAttributes} style={{ backgroundColor: '#000000' }}>

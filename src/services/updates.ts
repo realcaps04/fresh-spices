@@ -1,8 +1,13 @@
 import { Platform } from 'react-native';
 import * as Updates from 'expo-updates';
-import { currentRelease, updateSources } from '@/constants/release';
+import { currentBuildId, currentRelease, updateSources } from '@/constants/release';
 
-export type RemoteRelease = { release: number; version: string };
+export type RemoteRelease = { release: number; version: string; buildId?: string };
+
+function isNewer(remote: RemoteRelease) {
+  if (remote.release > currentRelease) return true;
+  return Boolean(remote.buildId && currentBuildId && remote.buildId !== currentBuildId);
+}
 
 async function readRelease(url: string): Promise<RemoteRelease | null> {
   try {
@@ -13,7 +18,7 @@ async function readRelease(url: string): Promise<RemoteRelease | null> {
     if (!response.ok) return null;
     const data = await response.json() as Partial<RemoteRelease>;
     return typeof data.release === 'number' && typeof data.version === 'string'
-      ? { release: data.release, version: data.version }
+      ? { release: data.release, version: data.version, buildId: typeof data.buildId === 'string' ? data.buildId : undefined }
       : null;
   } catch {
     return null;
@@ -28,7 +33,7 @@ export async function findNewerRelease(): Promise<RemoteRelease | null> {
   let newest: RemoteRelease | null = null;
   for (const url of urls) {
     const remote = await readRelease(url);
-    if (remote && remote.release > currentRelease && (!newest || remote.release > newest.release)) {
+    if (remote && isNewer(remote) && (!newest || remote.release > newest.release || (remote.release === newest.release && remote.buildId !== newest.buildId))) {
       newest = remote;
     }
   }

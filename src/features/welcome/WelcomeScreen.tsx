@@ -75,18 +75,40 @@ function WelcomePhotos({ width }: { width: number }) {
     <Image source={require('../../public/login-spices.webp')}
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
       style={styles.preload} cachePolicy="memory-disk" priority="low" transition={0} />
-    <View pointerEvents="none" style={styles.fade}>
-          <Svg width="100%" height="100%">
-            <Defs>
-              <LinearGradient id="welcomeFade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#000" stopOpacity="0" />
-                <Stop offset="0.7" stopColor="#000" stopOpacity="0.85" />
-                <Stop offset="1" stopColor="#000" stopOpacity="1" />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#welcomeFade)" />
-          </Svg>
-    </View>
+  </View>;
+}
+
+function WelcomeFade() {
+  if (Platform.OS === 'web') {
+    return <div
+      aria-hidden
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: '32%',
+        bottom: 0,
+        zIndex: 1,
+        pointerEvents: 'none',
+        backgroundImage: 'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.18) 20%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.84) 56%, #000 70%, #000 100%)',
+      }}
+    />;
+  }
+
+  return <View pointerEvents="none" style={styles.fade}>
+    <Svg width="100%" height="100%">
+      <Defs>
+        <LinearGradient id="welcomeFade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#000" stopOpacity="0" />
+          <Stop offset="0.28" stopColor="#000" stopOpacity="0.18" />
+          <Stop offset="0.48" stopColor="#000" stopOpacity="0.55" />
+          <Stop offset="0.68" stopColor="#000" stopOpacity="0.88" />
+          <Stop offset="0.82" stopColor="#000" stopOpacity="1" />
+          <Stop offset="1" stopColor="#000" stopOpacity="1" />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#welcomeFade)" />
+    </Svg>
   </View>;
 }
 
@@ -102,6 +124,7 @@ export function WelcomeScreen() {
     <StatusBar style="light" />
     <View style={[styles.frame, { width }]}>
       <WelcomePhotos width={width} />
+      <WelcomeFade />
 
       <View style={[styles.content, { width: contentWidth, left: (width - contentWidth) / 2, bottom: lift, paddingBottom: Math.max(bottom, 16) + 8 }]}>
         <View accessible accessibilityRole="header" accessibilityLabel="Fresh Spices" style={styles.title}>
@@ -126,24 +149,24 @@ export function WelcomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000', alignItems: 'center' },
   frame: { flex: 1, backgroundColor: '#000', overflow: 'hidden' },
-  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: '68%', overflow: 'hidden' },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, height: '78%', overflow: 'hidden' },
   track: { flexDirection: 'row', height: '100%' },
   preload: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -1, height: '52%' },
-  content: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 28, alignItems: 'center' },
+  fade: { position: 'absolute', left: 0, right: 0, top: '32%', bottom: 0, zIndex: 1 },
+  content: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 28, alignItems: 'center', zIndex: 2 },
   title: { alignItems: 'center' },
-  script: { fontFamily: 'Praise', fontSize: 64, lineHeight: 70, color: lime, paddingHorizontal: 8 },
-  scriptSmall: { fontSize: 48, lineHeight: 54 },
-  fresh: { marginRight: 64 },
-  spices: { marginLeft: 64, marginTop: -22 },
+  script: { fontFamily: 'Praise', fontSize: 80, lineHeight: 86, color: lime, paddingHorizontal: 8 },
+  scriptSmall: { fontSize: 62, lineHeight: 68 },
+  fresh: { marginRight: 72 },
+  spices: { marginLeft: 72, marginTop: -26 },
   body: { fontFamily: font.regular, fontSize: 14, lineHeight: 19, color: lime, textAlign: 'center', marginTop: 10, marginBottom: 22 },
-  ctaWrap: { alignSelf: 'center', width: 196, borderRadius: 22, padding: 2, overflow: 'hidden', backgroundColor: '#2C2C26' },
+  ctaWrap: { alignSelf: 'center', width: 228, borderRadius: 24, padding: 2, overflow: 'hidden', backgroundColor: '#2C2C26' },
   ctaSpin: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   ctaGlow: { width: '140%', height: 8, backgroundColor: lime },
-  cta: { minHeight: 42, borderRadius: 20, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center' },
-  ctaCompact: { minHeight: 40 },
-  ctaText: { fontFamily: font.semi, fontSize: 15, letterSpacing: 0.3, color: '#FFF' },
-  ctaTextCompact: { fontSize: 14 },
+  cta: { minHeight: 48, borderRadius: 22, backgroundColor: '#1C1917', alignItems: 'center', justifyContent: 'center' },
+  ctaCompact: { minHeight: 46 },
+  ctaText: { fontFamily: font.semi, fontSize: 16, letterSpacing: 0.3, color: '#FFF' },
+  ctaTextCompact: { fontSize: 15 },
   initiative: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 14, paddingHorizontal: 4 },
   bang: { width: 14, height: 14, borderRadius: 7, borderWidth: 1, borderColor: lime, alignItems: 'center', justifyContent: 'center' },
   bangText: { fontFamily: font.bold, fontSize: 9, lineHeight: 11, color: lime },
