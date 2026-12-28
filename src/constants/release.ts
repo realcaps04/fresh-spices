@@ -1,5 +1,5 @@
-export const currentRelease = 5;
-export const currentVersion = '1.0.4';
+export const currentRelease = 6;
+export const currentVersion = '1.0.5';
 export const currentBuildId = '';
 
 export const updateSources = [

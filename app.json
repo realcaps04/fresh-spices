@@ -3,7 +3,7 @@
     "name": "Fresh Spices",
     "slug": "fresh-spices-idukki",
     "scheme": "freshspices",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -30,7 +30,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "in.freshspices.idukki.shop.preview",
-      "versionCode": 5,
+      "versionCode": 6,
       "allowBackup": false,
       "permissions": [],
       "blockedPermissions": [

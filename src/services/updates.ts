@@ -87,15 +87,47 @@ export async function findNewerRelease(): Promise<RemoteRelease | null> {
   const remote = await newestRemote();
   if (!remote) return null;
 
-  const seen = Platform.OS === 'web' ? readSeenRelease() : null;
-  const baseline = seen ?? bundleRelease();
-  if (!seen && Platform.OS === 'web') rememberRelease(baseline);
+  const bundle = bundleRelease();
+  if (isNewer(remote, bundle)) return remote;
 
-  return isNewer(remote, baseline) ? remote : null;
+  if (Platform.OS !== 'web') return null;
+
+  const seen = readSeenRelease();
+  if (seen) return isNewer(remote, seen) ? remote : null;
+
+  // A phone can download the new files before this check runs. Keep the popup
+  // until this phone confirms the published release.
+  if (await returningPhone()) return remote;
+
+  rememberRelease(remote);
+  return null;
 }
 
 export function installedVersion() {
-  return (Platform.OS === 'web' ? readSeenRelease()?.version : null) ?? currentVersion;
+  if (Platform.OS !== 'web') return currentVersion;
+  return readSeenRelease()?.version ?? 'an earlier version';
+}
+
+function openedOnMobile() {
+  if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+  return standalone || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+async function returningPhone() {
+  if (!openedOnMobile()) return false;
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.matchMedia('(display-mode: fullscreen)').matches
+    || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+  if (standalone) return true;
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) return true;
+  try {
+    return Boolean(localStorage.getItem('fresh-spices:bag:v1'));
+  } catch {
+    return false;
+  }
 }
 
 async function refreshInstalledWebApp() {
