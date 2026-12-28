@@ -9,11 +9,9 @@ import { UpdatePrompt } from '@/features/update/UpdatePrompt';
 import { useShop } from '@/store/shop';
 import { color } from '@/theme';
 
-SplashScreen.preventAutoHideAsync();
-
 export default function RootLayout() {
   const load = useShop(s => s.load);
-  const [fonts, fontError] = useFonts({
+  useFonts({
     Inter: Inter_400Regular,
     InterMedium: Inter_500Medium,
     InterSemi: Inter_600SemiBold,
@@ -22,9 +20,7 @@ export default function RootLayout() {
   });
 
   useEffect(() => { void load(); }, [load]);
-  const ready = fonts || !!fontError;
-  useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
-  if (!ready) return null;
+  useEffect(() => { void SplashScreen.hideAsync(); }, []);
 
   return <SafeAreaProvider>
     <StatusBar style="dark" />

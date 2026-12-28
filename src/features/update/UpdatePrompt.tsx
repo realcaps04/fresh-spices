@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, Modal, StyleSheet, Text, View } from 'react-native';
+import { AppState, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/common';
 import { currentVersion } from '@/constants/release';
 import { applyUpdate, findNewerRelease, type RemoteRelease } from '@/services/updates';
@@ -11,10 +11,36 @@ export function UpdatePrompt() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const check = () => { void findNewerRelease().then(next => { if (next) setRemote(next); }); };
+    let cancelled = false;
+    const check = () => {
+      void findNewerRelease().then(next => {
+        if (!cancelled && next) setRemote(next);
+      });
+    };
+
     check();
     const sub = AppState.addEventListener('change', state => { if (state === 'active') check(); });
-    return () => sub.remove();
+    const timer = setInterval(check, 30000);
+
+    const onVisible = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') check();
+    };
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('focus', check);
+      window.addEventListener('pageshow', check);
+      document.addEventListener('visibilitychange', onVisible);
+    }
+
+    return () => {
+      cancelled = true;
+      sub.remove();
+      clearInterval(timer);
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('focus', check);
+        window.removeEventListener('pageshow', check);
+        document.removeEventListener('visibilitychange', onVisible);
+      }
+    };
   }, []);
 
   if (!remote) return null;

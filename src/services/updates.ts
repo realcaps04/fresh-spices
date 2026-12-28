@@ -8,7 +8,7 @@ async function readRelease(url: string): Promise<RemoteRelease | null> {
   try {
     const response = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, {
       cache: 'no-store',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' },
     });
     if (!response.ok) return null;
     const data = await response.json() as Partial<RemoteRelease>;
@@ -25,17 +25,34 @@ export async function findNewerRelease(): Promise<RemoteRelease | null> {
     ? [`${location.origin}/version.json`, ...updateSources]
     : updateSources;
 
+  let newest: RemoteRelease | null = null;
   for (const url of urls) {
     const remote = await readRelease(url);
-    if (remote && remote.release > currentRelease) return remote;
+    if (remote && remote.release > currentRelease && (!newest || remote.release > newest.release)) {
+      newest = remote;
+    }
   }
-  return null;
+  return newest;
+}
+
+async function refreshInstalledWebApp() {
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    const registration = await navigator.serviceWorker.getRegistration();
+    await registration?.update();
+    registration?.waiting?.postMessage({ type: 'SKIP_WAITING' });
+  }
+  if (typeof caches !== 'undefined') {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(key => caches.delete(key)));
+  }
+  const url = new URL(location.href);
+  url.searchParams.set('fresh', String(Date.now()));
+  location.replace(url.toString());
 }
 
 export async function applyUpdate() {
   if (Platform.OS === 'web' && typeof location !== 'undefined') {
-    location.reload();
-    return;
+    await refreshInstalledWebApp();
     return;
   }
   if (Updates.isEnabled) {
