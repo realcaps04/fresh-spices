@@ -2,19 +2,21 @@ import { Search } from 'lucide-react-native';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { color, font, ui } from '@/theme';
 
-export function SearchField({ value, onChange, placeholder = 'Search cardamom, pepper, chai…' }: {
-  value: string; onChange: (text: string) => void; placeholder?: string;
+export function SearchField({ value, onChange, placeholder = 'Search cardamom, pepper, chai…', tone = 'light', onSubmit }: {
+  value: string; onChange: (text: string) => void; placeholder?: string; tone?: 'light' | 'dark'; onSubmit?: () => void;
 }) {
-  return <View style={styles.wrap}>
-    <Search size={18} color={color.muted} />
+  const dark = tone === 'dark';
+  return <View style={[styles.wrap, dark && styles.wrapDark]}>
+    <Search size={18} color={dark ? color.lime : color.muted} />
     <TextInput
       value={value}
       onChangeText={onChange}
       placeholder={placeholder}
-      placeholderTextColor={color.secondary}
+      placeholderTextColor={dark ? '#9A9A90' : color.secondary}
       accessibilityLabel="Search spices"
       returnKeyType="search"
-      style={styles.input}
+      onSubmitEditing={onSubmit}
+      style={[styles.input, dark && styles.inputDark]}
     />
   </View>;
 }
@@ -24,5 +26,7 @@ const styles = StyleSheet.create({
     minHeight: 50, borderRadius: 16, paddingHorizontal: 14, backgroundColor: color.white,
     flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: color.line,
   },
+  wrapDark: { backgroundColor: '#161616', borderColor: '#2C2C26', borderRadius: 18 },
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10 },
+  inputDark: { color: '#F4F4F0' },
 });

@@ -6,8 +6,7 @@ import { Animated, Platform, StyleSheet, Text, useWindowDimensions, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBottomInset } from '@/hooks/useBottomInset';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { IconButton, Tap } from '@/components/common';
-import { ArrowLeft } from 'lucide-react-native';
+import { Tap } from '@/components/common';
 import { font } from '@/theme';
 
 function GoogleMark() {
@@ -101,20 +100,17 @@ export function LoginScreen() {
         </Svg>
       </View>
 
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <IconButton icon={ArrowLeft} label="Back" onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />
-      </View>
+      <Tap onPress={skip} accessibilityLabel="Skip" style={[styles.skip, { top: insets.top + 8 }]}>
+        <Text style={styles.skipText}>Skip</Text>
+      </Tap>
 
-      <View style={[styles.panel, { paddingBottom: Math.max(bottom, 16) + 36 }]}>
+      <View style={[styles.panel, { paddingBottom: Math.max(bottom, 16) + 116 }]}>
         <Text style={styles.brand}>Fresh Spices</Text>
         <Text style={styles.title}>Sign in to continue</Text>
         <Text style={styles.copy}>Use Google to open the shop. This preview uses a sample button only.</Text>
         <Tap onPress={sampleLogin} accessibilityLabel="Continue with Google" style={styles.google}>
           <GoogleMark />
           <Text style={styles.googleText}>Continue with Google</Text>
-        </Tap>
-        <Tap onPress={skip} accessibilityLabel="Skip" style={styles.skip}>
-          <Text style={styles.skipText}>Skip</Text>
         </Tap>
         {!!message && <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text>}
       </View>
@@ -127,7 +123,6 @@ const styles = StyleSheet.create({
   frame: { flex: 1, width: '100%', height: '100%', backgroundColor: '#000', overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  top: { paddingHorizontal: 16 },
   panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 8, width: '100%', maxWidth: 480, alignSelf: 'center' },
   brand: { fontFamily: 'Praise', fontSize: 34, lineHeight: 38, color: '#E4F542' },
   title: { fontFamily: font.bold, fontSize: 20, color: '#FFF' },
@@ -135,7 +130,8 @@ const styles = StyleSheet.create({
   google: { minHeight: 46, borderRadius: 23, backgroundColor: '#FFF', flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8 },
   googleText: { fontFamily: font.semi, fontSize: 15, color: '#1F1F1F' },
-  skip: { minHeight: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
-  skipText: { fontFamily: font.medium, fontSize: 14, color: '#F4F4F4' },
+  skip: { position: 'absolute', right: 16, minHeight: 44, minWidth: 44, paddingHorizontal: 8,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent', zIndex: 2 },
+  skipText: { fontFamily: font.medium, fontSize: 15, color: '#F4F4F4' },
   message: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: '#E4F542', textAlign: 'center' },
 });

@@ -6,7 +6,7 @@ import { bottomInset } from '@/hooks/useBottomInset';
 import { useCart } from '@/store/shop';
 import { font } from '@/theme';
 
-const yellow = '#FFC20E';
+const yellow = '#E4F542';
 const idle = '#C9C9CC';
 
 const left: { name: string; label: string; icon: LucideIcon }[] = [

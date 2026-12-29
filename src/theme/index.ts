@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 export const color = {
-  green: '#24452F', cream: '#F5F0E6', gold: '#C58B48', white: '#FFFFFF',
+  green: '#24452F', cream: '#F5F0E6', gold: '#C58B48', white: '#FFFFFF', lime: '#E4F542',
   ink: '#292D27', secondary: '#777777', muted: '#61665D', line: '#E6E1D5',
   pale: '#E8EEE4', danger: '#9D3C28', brass: '#855421',
 };
