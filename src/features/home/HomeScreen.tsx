@@ -283,6 +283,24 @@ function PromoCarousel({ width }: { width: number }) {
         const copy = index >= promos.length;
         return <View key={`${promo.title}-${index}`} style={[styles.promo, { width }]}
           aria-hidden={copy} importantForAccessibility={copy ? 'no-hide-descendants' : 'auto'}>
+          <SpiceImage source={promo.image} style={styles.promoImage} label={promo.title} />
+          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id={`promo-${index}`} x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor="#000" stopOpacity="0.88" />
+                  <Stop offset="0.6" stopColor="#000" stopOpacity="0.68" />
+                  <Stop offset="1" stopColor="#000" stopOpacity="0.1" />
+                </LinearGradient>
+                <LinearGradient id={`promo-v-${index}`} x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor="#000" stopOpacity="0" />
+                  <Stop offset="1" stopColor="#000" stopOpacity="0.3" />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill={`url(#promo-${index})`} />
+              <Rect width="100%" height="100%" fill={`url(#promo-v-${index})`} />
+            </Svg>
+          </View>
           <View style={styles.promoCopy}>
             <Text style={styles.promoKicker}>{promo.kicker}</Text>
             <Text style={styles.promoTitle}>{promo.title}</Text>
@@ -294,7 +312,6 @@ function PromoCarousel({ width }: { width: number }) {
               <Text style={styles.promoBtnText}>{promo.action}</Text>
             </Tap>
           </View>
-          <SpiceImage source={promo.image} style={styles.promoImage} label={promo.title} />
         </View>;
       })}
     </ScrollView>
@@ -415,16 +432,17 @@ const styles = StyleSheet.create({
   catImage: { width: 92, height: 92, flexShrink: 0 },
   catLabel: { fontFamily: font.medium, fontSize: 12, color: '#F4F4F0', textAlign: 'center', width: 78 },
   promos: { paddingHorizontal: 20, gap: 12 },
-  promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#141414', overflow: 'hidden',
-    flexDirection: 'row', borderWidth: 1, borderColor: color.line },
-  promoCopy: { flex: 1, paddingVertical: 18, paddingLeft: 18, paddingRight: 8, gap: 8, justifyContent: 'center' },
+  promo: { minHeight: 220, borderRadius: 24, backgroundColor: '#141414', overflow: 'hidden', justifyContent: 'center' },
+  promoCopy: { width: '78%', padding: 20, gap: 8 },
   promoKicker: { fontFamily: font.bold, fontSize: 11, letterSpacing: 1.2, color: color.lime },
-  promoTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: '#FFFFFF' },
-  promoBody: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.muted },
+  promoTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: '#FFFFFF',
+    textShadowColor: 'rgba(0, 0, 0, 0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 6 },
+  promoBody: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#F0F0F0',
+    textShadowColor: 'rgba(0, 0, 0, 0.7)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
   promoBtn: { alignSelf: 'flex-start', minHeight: 40, borderRadius: 14, backgroundColor: color.lime,
     paddingHorizontal: 16, justifyContent: 'center', marginTop: 4 },
   promoBtnText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
-  promoImage: { width: 156, height: '100%', minHeight: 204 },
+  promoImage: { ...StyleSheet.absoluteFill },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: -6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#3A3A3A' },
   dotOn: { width: 16, backgroundColor: color.lime },

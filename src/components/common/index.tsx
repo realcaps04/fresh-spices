@@ -92,7 +92,7 @@ export function Screen({ children, title, back, right, footer }: PropsWithChildr
           {back && <IconButton icon={ArrowLeft} label="Back"
             onPress={() => router.canGoBack() ? router.back() : router.replace('/')} />}
           <Text accessibilityRole="header" style={[back ? ui.heading : ui.title, ui.fill]}>{title}</Text>
-          {right}
+          {right ?? (tabbed && <View style={styles.cartSpace} />)}
         </View>}
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, { paddingHorizontal: pad },
@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.background },
   frame: { flex: 1, width: '100%' },
   head: { minHeight: 64, paddingVertical: 6 },
+  cartSpace: { width: 44 },
   content: { paddingTop: 6, paddingBottom: 32, gap: 18 },
   footer: { backgroundColor: color.solid, borderTopWidth: 1, borderTopColor: color.line, paddingVertical: 12, gap: 10 },
   tap: { borderWidth: 0, borderColor: 'transparent' },
