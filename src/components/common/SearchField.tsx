@@ -25,5 +25,6 @@ const styles = StyleSheet.create({
     minHeight: 50, borderRadius: 18, paddingHorizontal: 14, backgroundColor: '#171717',
     flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)',
   },
-  input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10 },
+  input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10,
+    borderWidth: 0, outlineWidth: 0 },
 });

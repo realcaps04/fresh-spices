@@ -84,6 +84,11 @@ export default function Root({ children }: PropsWithChildren) {
           -webkit-touch-callout: default;
           font-size: 16px;
         }
+        input, textarea, input:focus, textarea:focus, input:focus-visible, textarea:focus-visible {
+          outline: none;
+          box-shadow: none;
+          -webkit-tap-highlight-color: transparent;
+        }
         html.allow-select body, html.allow-select body * {
           -webkit-user-select: text;
           user-select: text;

@@ -25,5 +25,6 @@ export const ui = StyleSheet.create({
   field: {
     minHeight: 50, borderRadius: 14, paddingHorizontal: 14, fontFamily: font.regular,
     fontSize: 16, color: color.ink, borderWidth: 1, borderColor: color.line, backgroundColor: color.solid,
+    outlineWidth: 0,
   },
 });
