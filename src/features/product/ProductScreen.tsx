@@ -92,8 +92,8 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
         <Svg width="100%" height="100%">
           <Defs>
             <RadialGradient id={`${uid}glow`} cx="100%" cy="50%" r="50%">
-              <Stop offset="0" stopColor="#2A2A2A" stopOpacity="1" />
-              <Stop offset="1" stopColor="#2A2A2A" stopOpacity="0" />
+              <Stop offset="0" stopColor="#4A4F15" stopOpacity="1" />
+              <Stop offset="1" stopColor="#4A4F15" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${uid}glow)`} />
