@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MapPin } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text,
-  useWindowDimensions, View,
+  NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, Text,
+  useWindowDimensions, View, type ScrollViewInstance,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -57,7 +57,6 @@ export function HomeScreen() {
   const insets = useSafeAreaInsets();
   const delivery = useDeliveryAddress();
   const [query, setQuery] = useState('');
-  const [slide, setSlide] = useState(0);
   const pageWidth = Math.max(280, Math.min(width, 480) - 40);
   const featuredWidth = Math.min(pageWidth, 320);
 
@@ -72,11 +71,6 @@ export function HomeScreen() {
     const q = query.trim();
     if (q) router.push({ pathname: '/shop', params: { q } });
     else router.push('/shop');
-  };
-
-  const onPromoScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = Math.round(event.nativeEvent.contentOffset.x / (pageWidth + 12));
-    setSlide(Math.max(0, Math.min(promos.length - 1, next)));
   };
 
   if (gate === 'loading') return <SpiceLoader />;
@@ -129,29 +123,7 @@ export function HomeScreen() {
         })}
       </ScrollView>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}
-        decelerationRate="fast" snapToInterval={pageWidth + 12} snapToAlignment="start"
-        contentContainerStyle={styles.promos} onScroll={onPromoScroll} scrollEventThrottle={16}>
-        {promos.map(promo =>
-          <View key={promo.title} style={[styles.promo, { width: pageWidth }]}>
-            <View style={styles.promoCopy}>
-              <Text style={styles.promoKicker}>{promo.kicker}</Text>
-              <Text style={styles.promoTitle}>{promo.title}</Text>
-              <Text style={styles.promoBody}>{promo.body}</Text>
-              <Tap onPress={() => promo.collection
-                ? router.push({ pathname: '/shop', params: { collection: promo.collection } })
-                : router.push('/shop')}
-                accessibilityLabel={promo.action} style={styles.promoBtn}>
-                <Text style={styles.promoBtnText}>{promo.action}</Text>
-              </Tap>
-            </View>
-            <SpiceImage source={promo.image} style={styles.promoImage} label={promo.title} />
-          </View>)}
-      </ScrollView>
-      <View style={styles.dots}>
-        {promos.map((promo, index) =>
-          <View key={promo.title} style={[styles.dot, index === slide && styles.dotOn]} />)}
-      </View>
+      <PromoCarousel width={pageWidth} />
 
       <FeaturedRow title="Best sellers" products={bestsellers} width={featuredWidth}
         onSeeAll={() => router.push('/shop')} />
@@ -184,6 +156,153 @@ export function HomeScreen() {
       <StorageNotice />
     </ScrollView>
   </View>;
+}
+
+const promoGap = 12;
+const promoHold = 3200;
+const promoGlide = 900;
+
+function PromoCarousel({ width }: { width: number }) {
+  const focused = useIsFocused();
+  const scroller = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  const frame = useRef<number | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holding = useRef(false);
+  const dragging = useRef(false);
+  const [slide, setSlide] = useState(0);
+  const step = width + promoGap;
+  const loop = step * promos.length;
+
+  const moveTo = useCallback((x: number) => {
+    offset.current = x;
+    scroller.current?.scrollTo({ x, y: 0, animated: false });
+  }, []);
+
+  const stop = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    if (frame.current != null) cancelAnimationFrame(frame.current);
+    timer.current = null;
+    frame.current = null;
+  }, []);
+
+  const active = useRef(false);
+  const schedule = useCallback(function schedule(delay = promoHold) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (!active.current) return;
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      if (holding.current) return schedule();
+      if (offset.current >= loop - 1) moveTo(offset.current - loop);
+      const from = offset.current;
+      const to = (Math.floor((from + 2) / step) + 1) * step;
+      const start = Date.now();
+      const tick = () => {
+        const t = Math.min(1, (Date.now() - start) / promoGlide);
+        const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        moveTo(from + (to - from) * eased);
+        if (t < 1) {
+          frame.current = requestAnimationFrame(tick);
+          return;
+        }
+        frame.current = null;
+        if (to >= loop) moveTo(to - loop);
+        schedule();
+      };
+      frame.current = requestAnimationFrame(tick);
+    }, delay);
+  }, [loop, moveTo, step]);
+
+  useEffect(() => {
+    moveTo(0);
+    setSlide(0);
+  }, [moveTo, step]);
+
+  useEffect(() => {
+    if (!focused) return;
+    active.current = true;
+    holding.current = false;
+    dragging.current = false;
+    schedule();
+    return () => {
+      active.current = false;
+      stop();
+    };
+  }, [focused, schedule, stop]);
+
+  const hold = useCallback(() => {
+    holding.current = true;
+    stop();
+  }, [stop]);
+  const release = useCallback(() => {
+    if (!holding.current) return;
+    holding.current = false;
+    schedule(promoHold + 800);
+  }, [schedule]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !focused) return;
+    const node = scroller.current as unknown as HTMLElement | null;
+    if (!node?.addEventListener) return;
+    const wheel = () => { stop(); schedule(promoHold + 800); };
+    node.addEventListener('pointerdown', hold);
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    node.addEventListener('wheel', wheel, { passive: true });
+    return () => {
+      node.removeEventListener('pointerdown', hold);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      node.removeEventListener('wheel', wheel);
+    };
+  }, [focused, hold, release, schedule, stop]);
+
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const x = event.nativeEvent.contentOffset.x;
+    if (frame.current == null) offset.current = x;
+    const next = Math.max(0, Math.round(x / step)) % promos.length;
+    setSlide(current => current === next ? current : next);
+  };
+
+  const settle = () => {
+    if (frame.current == null && offset.current >= loop) moveTo(offset.current - loop);
+  };
+
+  return <>
+    <ScrollView ref={scroller} horizontal showsHorizontalScrollIndicator={false}
+      decelerationRate="fast" snapToInterval={step} snapToAlignment="start"
+      contentContainerStyle={styles.promos} onScroll={onScroll} scrollEventThrottle={16}
+      onTouchStart={Platform.OS === 'web' ? undefined : hold}
+      onTouchEnd={Platform.OS === 'web' ? undefined : release}
+      onTouchCancel={Platform.OS === 'web' ? undefined : () => { if (!dragging.current) release(); }}
+      onScrollBeginDrag={() => { dragging.current = true; hold(); }}
+      onScrollEndDrag={() => { dragging.current = false; release(); }}
+      onMomentumScrollEnd={settle}>
+      {[...promos, ...promos].map((promo, index) => {
+        const copy = index >= promos.length;
+        return <View key={`${promo.title}-${index}`} style={[styles.promo, { width }]}
+          aria-hidden={copy} importantForAccessibility={copy ? 'no-hide-descendants' : 'auto'}>
+          <View style={styles.promoCopy}>
+            <Text style={styles.promoKicker}>{promo.kicker}</Text>
+            <Text style={styles.promoTitle}>{promo.title}</Text>
+            <Text style={styles.promoBody}>{promo.body}</Text>
+            <Tap onPress={() => promo.collection
+              ? router.push({ pathname: '/shop', params: { collection: promo.collection } })
+              : router.push('/shop')}
+              focusable={!copy} accessibilityLabel={promo.action} style={styles.promoBtn}>
+              <Text style={styles.promoBtnText}>{promo.action}</Text>
+            </Tap>
+          </View>
+          <SpiceImage source={promo.image} style={styles.promoImage} label={promo.title} />
+        </View>;
+      })}
+    </ScrollView>
+    <View style={styles.dots}>
+      {promos.map((promo, index) =>
+        <View key={promo.title} style={[styles.dot, index === slide && styles.dotOn]} />)}
+    </View>
+  </>;
 }
 
 function Backdrop({ edge }: { edge: number }) {
