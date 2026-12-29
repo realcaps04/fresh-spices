@@ -26,7 +26,7 @@ export function AccountScreen() {
     {rows.map(row =>
       <Tap key={row.href} onPress={() => router.push(row.href)} style={[ui.panel, ui.between]}>
         <Text style={ui.label}>{row.label}</Text>
-        <ChevronRight size={18} color={color.green} />
+        <ChevronRight size={18} color={color.lime} />
       </Tap>)}
   </Screen>;
 }

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { MapPin, UserRound } from 'lucide-react-native';
+import { MapPin } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
   NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text,
@@ -98,11 +98,8 @@ export function HomeScreen() {
               <Text style={styles.placeName}>Idukki, Kerala</Text>
             </View>
           </View>
-          <Tap accessibilityLabel="Account" onPress={() => router.push('/account')} style={styles.account}>
-            <UserRound size={20} color="#14140E" strokeWidth={2.1} />
-          </Tap>
         </View>
-        <SearchField tone="dark" value={query} onChange={setQuery} onSubmit={openSearch}
+        <SearchField value={query} onChange={setQuery} onSubmit={openSearch}
           placeholder="Search spices" />
         {!!query.trim() && <Tap onPress={openSearch} accessibilityLabel={`See results for ${query.trim()}`} style={styles.results}>
           <Text style={styles.resultsText}>See results for “{query.trim()}”</Text>
@@ -255,13 +252,11 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0 },
   bodyShade: { height: 640 },
   hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   place: { gap: 4, flex: 1 },
   kicker: { fontFamily: font.medium, fontSize: 12, letterSpacing: 1.2, color: '#C8C8BE' },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   placeName: { fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
-  account: { width: 44, height: 44, borderRadius: 14, backgroundColor: color.lime,
-    alignItems: 'center', justifyContent: 'center' },
   results: { minHeight: 44, borderRadius: 16, backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   resultsText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

@@ -23,7 +23,7 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
         <Text numberOfLines={2} style={styles.name}>{product.name}</Text>
         <Tap accessibilityLabel={saved ? `Remove saved ${product.name}` : `Save ${product.name}`}
           accessibilityState={{ selected: saved }} onPress={() => toggle(product.id)} style={styles.heart}>
-          <Heart size={20} color={color.green} fill={saved ? color.green : 'transparent'} />
+          <Heart size={20} color={color.lime} fill={saved ? color.lime : 'transparent'} />
         </Tap>
       </View>
       <Text style={ui.small}>{weight(pack.grams)} · {product.available ? 'In stock' : 'Unavailable'}</Text>
@@ -39,12 +39,12 @@ export function ProductCard({ product, width }: { product: Product; width: numbe
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: color.white, borderRadius: 18, overflow: 'hidden' },
+  card: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.line, borderRadius: 18, overflow: 'hidden' },
   image: { width: '100%', height: 148, backgroundColor: '#000000' },
   body: { padding: 12, gap: 8 },
   heart: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: font.semi, fontSize: 15, color: color.ink, flex: 1 },
-  price: { fontFamily: font.bold, fontSize: 16, color: color.green },
-  add: { backgroundColor: color.green, borderRadius: 12, minHeight: 36, paddingHorizontal: 14, justifyContent: 'center' },
-  addText: { fontFamily: font.semi, color: color.white, fontSize: 13 },
+  price: { fontFamily: font.bold, fontSize: 16, color: color.lime },
+  add: { backgroundColor: color.lime, borderRadius: 12, minHeight: 36, paddingHorizontal: 14, justifyContent: 'center' },
+  addText: { fontFamily: font.semi, color: color.onLime, fontSize: 13 },
 });

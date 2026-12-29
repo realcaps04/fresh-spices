@@ -36,8 +36,8 @@ export default function RootLayout() {
   }
 
   return <SafeAreaProvider>
-    <StatusBar style="dark" />
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.cream } }}>
+    <StatusBar style="light" />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="login" options={{
         animation: Platform.OS === 'web' ? 'none' : 'slide_from_bottom',
