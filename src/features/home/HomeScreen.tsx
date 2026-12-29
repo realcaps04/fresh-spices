@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   catTile: { width: 78, height: 78, borderRadius: 39, overflow: 'hidden', padding: 2, alignItems: 'center', justifyContent: 'center',
     backgroundColor: '#1A1B0A', borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.45)' },
   catClip: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  catImage: { width: 84, height: 84 },
+  catImage: { width: 84, height: 84, flexShrink: 0 },
   catLabel: { fontFamily: font.medium, fontSize: 12, color: '#F4F4F0', textAlign: 'center', width: 78 },
   promos: { paddingHorizontal: 20, gap: 12 },
   promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#13140A', overflow: 'hidden',

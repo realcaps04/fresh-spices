@@ -1,13 +1,14 @@
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, useFonts } from '@expo-google-fonts/inter';
-import { Stack } from 'expo-router';
+import { Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { InstallPrompt } from '@/features/install/InstallPrompt';
 import { UpdatePrompt } from '@/features/update/UpdatePrompt';
+import { loadLastPage, pageHref, rememberPage } from '@/services/lastPage';
 import { useShop } from '@/store/shop';
 import { color } from '@/theme';
 
@@ -22,10 +23,13 @@ export default function RootLayout() {
     Praise: require('@expo-google-fonts/praise/400Regular/Praise_400Regular.ttf'),
   });
 
+  const [pageReady, setPageReady] = useState(false);
+
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void loadLastPage().finally(() => setPageReady(true)); }, []);
   useEffect(() => { void SplashScreen.hideAsync(); }, []);
 
-  if (!fontsLoaded && !fontError) {
+  if ((!fontsLoaded && !fontError) || !pageReady) {
     return <SafeAreaProvider>
       <SpiceLoader />
     </SafeAreaProvider>;
@@ -48,12 +52,19 @@ export default function RootLayout() {
       <Stack.Screen name="addresses" />
       <Stack.Screen name="legal/[page]" />
     </Stack>
+    <PageMemory />
     <InstallPrompt />
     <UpdatePrompt />
     {catalogStatus === 'loading' && <View style={styles.loading} pointerEvents="auto">
       <SpiceLoader />
     </View>}
   </SafeAreaProvider>;
+}
+
+function PageMemory() {
+  const href = pageHref(usePathname(), useGlobalSearchParams());
+  useEffect(() => { if (href) rememberPage(href); }, [href]);
+  return null;
 }
 
 const styles = StyleSheet.create({
