@@ -57,7 +57,7 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
   const pack = product.packs.find(p => p.grams === grams) ?? product.packs[0];
   const viewport = width - insets.left - insets.right;
   const pad = viewport < 370 ? 14 : 20;
-  const heroHeight = Math.round(Math.min(viewport, 520) * 0.82) + insets.top;
+  const heroHeight = Math.round(Math.min(viewport, 520) * 0.82 + insets.top);
 
   const others = useMemo(() => catalog.products.filter(p => p.id !== product.id), [catalog, product.id]);
   const groups = useMemo(() => {
@@ -99,8 +99,8 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
           <Rect width="100%" height="100%" fill={`url(#${uid}glow)`} />
         </Svg>
       </View>
-      <View style={{ height: heroHeight }}>
-        <SpiceImage key={photo} source={product.images[photo]} label={product.name} style={StyleSheet.absoluteFill} />
+      <View style={[styles.hero, { height: heroHeight }]}>
+        <SpiceImage key={photo} source={product.images[photo]} label={product.name} style={styles.heroImage} />
         <View pointerEvents="none" style={StyleSheet.absoluteFill}>
           <Svg width="100%" height="100%">
             <Defs>
@@ -108,6 +108,7 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
                 <Stop offset="0" stopColor="#000" stopOpacity="0.75" />
                 <Stop offset="0.3" stopColor="#000" stopOpacity="0.1" />
                 <Stop offset="0.6" stopColor="#000" stopOpacity="0.15" />
+                <Stop offset="0.94" stopColor="#000" stopOpacity="1" />
                 <Stop offset="1" stopColor="#000" stopOpacity="1" />
               </LinearGradient>
             </Defs>
@@ -261,6 +262,8 @@ function RelatedRow({ product, onAdd }: { product: Product; onAdd: () => void })
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.background },
   content: { paddingBottom: 28 },
+  hero: { overflow: 'hidden', backgroundColor: color.background },
+  heroImage: { ...StyleSheet.absoluteFill, bottom: 4 },
   glow: { position: 'absolute', left: 0, right: 0, height: 720 },
   column: { width: '100%', maxWidth: 640, alignSelf: 'center', gap: 16 },
   controls: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between' },

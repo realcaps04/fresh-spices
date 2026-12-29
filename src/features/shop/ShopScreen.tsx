@@ -5,6 +5,7 @@ import { SearchField } from '@/components/common/SearchField';
 import { Choice, Empty, Screen } from '@/components/common';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { SpiceLoader } from '@/components/common/SpiceLoader';
+import { foodSpecials } from '@/data/food';
 import { useCatalogGate } from '@/hooks/useCatalogGate';
 import { useShop } from '@/store/shop';
 import { ui } from '@/theme';
@@ -13,13 +14,15 @@ import { browse, sorts, type Sort } from '@/utils/shopping';
 export function ShopScreen() {
   const gate = useCatalogGate();
   const catalog = useShop(s => s.catalog);
-  const params = useLocalSearchParams<{ q?: string; category?: string; collection?: string }>();
+  const params = useLocalSearchParams<{ q?: string; category?: string; collection?: string; food?: string }>();
   const [query, setQuery] = useState(params.q ?? '');
   const [category, setCategory] = useState(params.category ?? '');
   const [sort, setSort] = useState<Sort>('Recommended');
   const [stockOnly, setStockOnly] = useState(false);
 
-  const collectionIds = catalog.collections.find(c => c.name === params.collection)?.ids;
+  const food = foodSpecials.find(f => f.id === params.food);
+  const collectionIds = food?.spices ?? catalog.collections.find(c => c.name === params.collection)?.ids;
+  const filterName = food ? `Spices for ${food.name}` : params.collection;
   const source = collectionIds
     ? catalog.products.filter(p => collectionIds.includes(p.id))
     : catalog.products;
@@ -40,7 +43,7 @@ export function ShopScreen() {
       {sorts.map(item => <Choice key={item} label={item} selected={sort === item} onPress={() => setSort(item)} />)}
       <Choice label="In stock only" selected={stockOnly} onPress={() => setStockOnly(v => !v)} />
     </ScrollView>
-    <Text style={ui.small}>{results.length} sample products{params.collection ? ` · ${params.collection}` : ''}</Text>
+    <Text style={ui.small}>{results.length} sample products{filterName ? ` · ${filterName}` : ''}</Text>
     {results.length
       ? <ProductGrid products={results} />
       : <Empty title="No matching spices" body="Try another spice name or clear the filters."

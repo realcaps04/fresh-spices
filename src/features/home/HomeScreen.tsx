@@ -13,6 +13,7 @@ import { Tap } from '@/components/common';
 import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { SpiceImage } from '@/components/products/SpiceImage';
 import { brand } from '@/constants/brand';
+import { foodSpecials } from '@/data/food';
 import { useBottomBarClearance } from '@/hooks/useBottomInset';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
 import { useDeliveryAddress } from '@/hooks/useDeliveryAddress';
@@ -97,7 +98,7 @@ export function HomeScreen() {
             onPress={() => void delivery.locate()}>
             <Text style={styles.kicker}>DELIVERY</Text>
             <View style={styles.placeRow}>
-              <MapPin size={16} color={color.lime} />
+              <MapPin size={14} color={color.lime} />
               <Text numberOfLines={1} style={styles.placeName}>{delivery.label}</Text>
             </View>
           </Tap>
@@ -156,6 +157,28 @@ export function HomeScreen() {
         onSeeAll={() => router.push('/shop')} />
       <FeaturedRow title="Fresh arrivals" products={arrivals} width={featuredWidth}
         onSeeAll={() => router.push({ pathname: '/shop', params: { collection: 'Fresh arrivals' } })} />
+
+      <View style={styles.featuredBlock}>
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>Food specials</Text>
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredRow}>
+          {foodSpecials.map(food => {
+            const spices = food.spices
+              .map(id => catalog.products.find(p => p.id === id)?.category)
+              .filter((name, index, all) => name && all.indexOf(name) === index);
+            return <Tap key={food.id} accessibilityLabel={`Shop spices for ${food.name}`}
+              onPress={() => router.push({ pathname: '/shop', params: { food: food.id } })} style={styles.food}>
+              <SpiceImage source={food.image} style={styles.foodImage} label={food.name} />
+              <View style={styles.foodCopy}>
+                <Text numberOfLines={1} style={styles.foodName}>{food.name}</Text>
+                <Text numberOfLines={2} style={styles.foodSpices}>{spices.join(', ')}</Text>
+                <Text style={styles.foodAction}>Shop spices</Text>
+              </View>
+            </Tap>;
+          })}
+        </ScrollView>
+      </View>
 
       <Text style={styles.note}>{brand.tagline} This preview uses sample catalog data.</Text>
       <StorageNotice />
@@ -256,10 +279,10 @@ const styles = StyleSheet.create({
   bodyShade: { height: 640 },
   hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
   top: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
-  place: { gap: 4, flex: 1 },
-  kicker: { fontFamily: font.medium, fontSize: 12, letterSpacing: 1.2, color: color.muted },
-  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  placeName: { flexShrink: 1, fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
+  place: { gap: 3, flex: 1 },
+  kicker: { fontFamily: font.medium, fontSize: 10, letterSpacing: 1.1, color: color.muted },
+  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  placeName: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, letterSpacing: -0.3, color: '#F7F7F2' },
   results: { minHeight: 44, borderRadius: 16, backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   resultsText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -294,5 +317,12 @@ const styles = StyleSheet.create({
   featuredCopy: { position: 'absolute', left: 16, right: 16, bottom: 14, gap: 4 },
   featuredName: { fontFamily: font.bold, fontSize: 18, color: '#FFFFFF' },
   featuredMeta: { fontFamily: font.medium, fontSize: 12, color: '#E4F542' },
+  food: { width: 200, borderRadius: 22, overflow: 'hidden', backgroundColor: '#141414',
+    borderWidth: 1, borderColor: color.line },
+  foodImage: { width: '100%', height: 140 },
+  foodCopy: { padding: 14, gap: 6 },
+  foodName: { fontFamily: font.bold, fontSize: 16, color: color.ink },
+  foodSpices: { fontFamily: font.regular, fontSize: 12, lineHeight: 17, minHeight: 34, color: color.secondary },
+  foodAction: { fontFamily: font.medium, fontSize: 12, color: color.lime },
   note: { paddingHorizontal: 20, fontFamily: font.regular, fontSize: 12, lineHeight: 18, color: '#8E8E8E' },
 });
