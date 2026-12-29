@@ -1,36 +1,39 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { fetchDeliveryAddress, LocationDenied } from '@/services/location';
+import { fetchDeliveryAddress, LocationDenied, type DeliveryPlace } from '@/services/location';
+
+const empty: DeliveryPlace = { town: '', pincode: '' };
 
 type Delivery = {
   status: 'idle' | 'loading' | 'ready' | 'denied' | 'error';
-  address: string;
+  place: DeliveryPlace;
   locate: () => Promise<void>;
 };
 
 const useDelivery = create<Delivery>((set, get) => ({
   status: 'idle',
-  address: '',
+  place: empty,
   async locate() {
     if (get().status === 'loading') return;
     set({ status: 'loading' });
     try {
-      set({ address: await fetchDeliveryAddress(), status: 'ready' });
+      set({ place: await fetchDeliveryAddress(), status: 'ready' });
     } catch (error) {
-      set({ address: '', status: error instanceof LocationDenied ? 'denied' : 'error' });
+      set({ place: empty, status: error instanceof LocationDenied ? 'denied' : 'error' });
     }
   },
 }));
 
 export function useDeliveryAddress() {
-  const { status, address, locate } = useDelivery();
+  const { status, place, locate } = useDelivery();
   useEffect(() => {
     if (useDelivery.getState().status === 'idle') void locate();
   }, [locate]);
 
-  const label = status === 'ready' ? address
+  const label = status === 'ready' ? place.town
     : status === 'denied' ? 'Allow location'
     : status === 'error' ? 'Retry location'
     : 'Locating…';
-  return { status, label, locate };
+  const pincode = status === 'ready' ? place.pincode : '';
+  return { status, label, pincode, locate };
 }

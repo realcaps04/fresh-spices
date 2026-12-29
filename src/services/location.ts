@@ -31,14 +31,9 @@ async function nativePoint(): Promise<Point> {
   return { latitude: position.coords.latitude, longitude: position.coords.longitude };
 }
 
-function join(...parts: (string | null | undefined)[]) {
-  const seen = new Set<string>();
-  return parts
-    .map(part => part?.trim() ?? '')
-    .filter(part => part && !seen.has(part.toLowerCase()) && seen.add(part.toLowerCase()))
-    .slice(0, 2)
-    .join(', ');
-}
+export type DeliveryPlace = { town: string; pincode: string };
+
+const first = (...parts: (string | null | undefined)[]) => parts.map(part => part?.trim() ?? '').find(Boolean) ?? '';
 
 async function getJson<T>(url: string): Promise<T> {
   const controller = new AbortController();
@@ -52,35 +47,40 @@ async function getJson<T>(url: string): Promise<T> {
   }
 }
 
-async function osmAddress({ latitude, longitude }: Point) {
+async function osmAddress({ latitude, longitude }: Point): Promise<DeliveryPlace> {
   const { address: a = {} } = await getJson<{ address?: Record<string, string> }>(
     `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&accept-language=en&lat=${latitude}&lon=${longitude}`,
   );
-  const area = a.neighbourhood || a.suburb || a.quarter || a.road || a.village || a.hamlet;
-  const city = a.city || a.town || a.municipality || a.village || a.state_district || a.county;
-  return join(area, city, a.state);
+  return {
+    town: first(a.town, a.city, a.municipality, a.village, a.hamlet, a.suburb, a.county, a.state_district, a.state),
+    pincode: first(a.postcode),
+  };
 }
 
-async function cityAddress({ latitude, longitude }: Point) {
-  const a = await getJson<{ locality?: string; city?: string; principalSubdivision?: string }>(
+async function cityAddress({ latitude, longitude }: Point): Promise<DeliveryPlace> {
+  const a = await getJson<{ locality?: string; city?: string; principalSubdivision?: string; postcode?: string }>(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=${latitude}&longitude=${longitude}`,
   );
-  return join(a.locality, a.city, a.principalSubdivision);
+  return { town: first(a.city, a.locality, a.principalSubdivision), pincode: first(a.postcode) };
 }
 
-async function nativeAddress(point: Point) {
+async function nativeAddress(point: Point): Promise<DeliveryPlace> {
   const [a] = await Location.reverseGeocodeAsync(point);
-  if (!a) return '';
-  return join(a.district || a.street, a.city || a.subregion, a.region);
+  return { town: first(a?.city, a?.district, a?.subregion, a?.region), pincode: first(a?.postalCode) };
 }
 
-export async function fetchDeliveryAddress() {
+export async function fetchDeliveryAddress(): Promise<DeliveryPlace> {
   const web = Platform.OS === 'web';
   const point = web ? await webPoint() : await nativePoint();
   const lookups = web ? [osmAddress, cityAddress] : [nativeAddress, osmAddress, cityAddress];
+  const place: DeliveryPlace = { town: '', pincode: '' };
   for (const lookup of lookups) {
-    const address = await lookup(point).catch(() => '');
-    if (address) return address;
+    const found = await lookup(point).catch(() => null);
+    if (!found) continue;
+    place.town ||= found.town;
+    place.pincode ||= found.pincode;
+    if (place.town && place.pincode) break;
   }
-  throw new Error('Address not found');
+  if (!place.town) throw new Error('Address not found');
+  return place;
 }

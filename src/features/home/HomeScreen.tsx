@@ -88,9 +88,10 @@ export function HomeScreen() {
       <Backdrop edge={insets.top + 95} />
       <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
         <View style={styles.top}>
-          <Tap style={styles.place} accessibilityLabel={`Delivery address: ${delivery.label}`}
+          <Tap style={styles.place}
+            accessibilityLabel={`Delivery address: ${delivery.label}${delivery.pincode ? `, ${delivery.pincode}` : ''}`}
             onPress={() => void delivery.locate()}>
-            <Text style={styles.kicker}>DELIVERY</Text>
+            {!!delivery.pincode && <Text style={styles.kicker}>{delivery.pincode}</Text>}
             <View style={styles.placeRow}>
               <MapPin size={14} color={color.lime} />
               <Text numberOfLines={1} style={styles.placeName}>{delivery.label}</Text>
