@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { FileSearch, Heart, House, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Boxes, FileSearch, House, ShoppingCart, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -17,7 +17,7 @@ const tabs: { name: string; label: string; icon: LucideIcon }[] = [
   { name: 'home', label: 'Home', icon: House },
   { name: 'shop', label: 'Browse', icon: FileSearch },
   { name: 'cart', label: 'Cart', icon: ShoppingCart },
-  { name: 'saved', label: 'Saved', icon: Heart },
+  { name: 'bulk', label: 'Bulk order', icon: Boxes },
   { name: 'account', label: 'Account', icon: UserRound },
 ];
 const cartIndex = tabs.findIndex(tab => tab.name === 'cart');
@@ -32,7 +32,7 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const count = useCart().reduce((sum, item) => sum + item.quantity, 0);
   const { pad } = useLayout();
   const route = state.routes[state.index]?.name;
-  const active = route === 'categories' ? 'shop' : route;
+  const active = route === 'categories' ? 'shop' : route === 'saved' ? 'account' : route;
   const docked = active !== 'home';
   const index = Math.max(0, tabs.findIndex(tab => tab.name === active));
   const [space, setSpace] = useState(0);

@@ -9,6 +9,7 @@ export default function TabsLayout() {
     <Tabs.Screen name="shop" />
     <Tabs.Screen name="categories" />
     <Tabs.Screen name="cart" />
+    <Tabs.Screen name="bulk" />
     <Tabs.Screen name="saved" />
     <Tabs.Screen name="account" />
   </Tabs>;

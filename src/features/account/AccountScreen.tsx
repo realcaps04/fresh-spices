@@ -7,6 +7,7 @@ import { color, ui } from '@/theme';
 
 const rows = [
   { label: 'My orders', href: '/orders' },
+  { label: 'Saved spices', href: '/saved' },
   { label: 'Saved addresses', href: '/addresses' },
   { label: 'Customer support', href: '/legal/support' },
   { label: 'About Fresh Spices', href: '/legal/about' },

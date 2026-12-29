@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const storageKey = 'fresh-spices:last-page:v1';
-const kept = /^\/(login|home|shop|categories|cart|saved|account|checkout|addresses|orders)$|^\/(product|orders|legal)\/[^/?#]+$/;
+const kept = /^\/(login|home|shop|categories|cart|bulk|saved|account|checkout|addresses|orders)$|^\/(product|orders|legal)\/[^/?#]+$/;
 const shopParams = ['q', 'category', 'collection', 'food'];
 
 let pending: string | null = null;
