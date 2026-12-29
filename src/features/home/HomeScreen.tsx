@@ -15,6 +15,7 @@ import { SpiceImage } from '@/components/products/SpiceImage';
 import { brand } from '@/constants/brand';
 import { useBottomBarClearance } from '@/hooks/useBottomInset';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
+import { useDeliveryAddress } from '@/hooks/useDeliveryAddress';
 import { useShop } from '@/store/shop';
 import { color, font } from '@/theme';
 import type { Product } from '@/types/catalog';
@@ -53,6 +54,7 @@ export function HomeScreen() {
   const { width } = useWindowDimensions();
   const clearance = useBottomBarClearance();
   const insets = useSafeAreaInsets();
+  const delivery = useDeliveryAddress();
   const [query, setQuery] = useState('');
   const [slide, setSlide] = useState(0);
   const pageWidth = Math.max(280, Math.min(width, 480) - 40);
@@ -91,13 +93,14 @@ export function HomeScreen() {
       <Backdrop edge={insets.top + 95} />
       <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
         <View style={styles.top}>
-          <View style={styles.place}>
-            <Text style={styles.kicker}>FROM</Text>
+          <Tap style={styles.place} accessibilityLabel={`Delivery address: ${delivery.label}`}
+            onPress={() => void delivery.locate()}>
+            <Text style={styles.kicker}>DELIVERY</Text>
             <View style={styles.placeRow}>
               <MapPin size={16} color={color.lime} />
-              <Text style={styles.placeName}>Idukki, Kerala</Text>
+              <Text numberOfLines={1} style={styles.placeName}>{delivery.label}</Text>
             </View>
-          </View>
+          </Tap>
         </View>
         <SearchField value={query} onChange={setQuery} onSubmit={openSearch}
           placeholder="Search spices" />
@@ -118,7 +121,7 @@ export function HomeScreen() {
           return <Tap key={category} onPress={() => router.push({ pathname: '/shop', params: { category } })}
             accessibilityLabel={category} style={styles.cat}>
             <View style={styles.catTile}>
-              {photo && <View style={styles.catClip}><SpiceImage source={photo} style={styles.catImage} label={category} /></View>}
+              {photo && <SpiceImage source={photo} style={styles.catImage} label={category} />}
             </View>
             <Text numberOfLines={1} style={styles.catLabel}>{category}</Text>
           </Tap>;
@@ -166,13 +169,13 @@ function Backdrop({ edge }: { edge: number }) {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="homeHeader" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#6E6616" />
-            <Stop offset="0.45" stopColor="#3F3C0E" />
-            <Stop offset="0.85" stopColor="#0E0D04" />
-            <Stop offset="1" stopColor="#0B0A03" />
+            <Stop offset="0" stopColor="#303030" />
+            <Stop offset="0.45" stopColor="#1C1C1C" />
+            <Stop offset="0.85" stopColor="#0C0C0C" />
+            <Stop offset="1" stopColor="#0A0A0A" />
           </LinearGradient>
           <LinearGradient id="homeHeaderDepth" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#000" stopOpacity="0.35" />
+            <Stop offset="0" stopColor="#000" stopOpacity="0.3" />
             <Stop offset="1" stopColor="#000" stopOpacity="0" />
           </LinearGradient>
         </Defs>
@@ -184,14 +187,14 @@ function Backdrop({ edge }: { edge: number }) {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="homeBody" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#35300D" />
-            <Stop offset="0.4" stopColor="#2E2A0C" />
-            <Stop offset="0.75" stopColor="#0E0C04" />
+            <Stop offset="0" stopColor="#1C1C1C" />
+            <Stop offset="0.4" stopColor="#141414" />
+            <Stop offset="0.75" stopColor="#080808" />
             <Stop offset="1" stopColor="#000000" />
           </LinearGradient>
-          <RadialGradient id="homeGlow" cx="35%" cy="25%" r="55%">
-            <Stop offset="0" stopColor="#E0CC3A" stopOpacity="0.18" />
-            <Stop offset="1" stopColor="#E0CC3A" stopOpacity="0" />
+          <RadialGradient id="homeGlow" cx="30%" cy="0%" r="55%">
+            <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.05" />
+            <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
           </RadialGradient>
           <LinearGradient id="homeEdge" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor="#000" stopOpacity="0" />
@@ -254,9 +257,9 @@ const styles = StyleSheet.create({
   hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
   top: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   place: { gap: 4, flex: 1 },
-  kicker: { fontFamily: font.medium, fontSize: 12, letterSpacing: 1.2, color: '#C8C8BE' },
+  kicker: { fontFamily: font.medium, fontSize: 12, letterSpacing: 1.2, color: color.muted },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  placeName: { fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
+  placeName: { flexShrink: 1, fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
   results: { minHeight: 44, borderRadius: 16, backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   resultsText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -265,32 +268,31 @@ const styles = StyleSheet.create({
   seeAllText: { fontFamily: font.medium, fontSize: 13, color: color.lime },
   cats: { paddingHorizontal: 20, gap: 14 },
   cat: { width: 78, alignItems: 'center', gap: 8 },
-  catTile: { width: 78, height: 78, borderRadius: 39, overflow: 'hidden', padding: 2, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#1A1B0A', borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.45)' },
-  catClip: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  catImage: { width: 84, height: 84, flexShrink: 0 },
+  catTile: { width: 78, height: 78, borderRadius: 39, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#1A1A1A' },
+  catImage: { width: 92, height: 92, flexShrink: 0 },
   catLabel: { fontFamily: font.medium, fontSize: 12, color: '#F4F4F0', textAlign: 'center', width: 78 },
   promos: { paddingHorizontal: 20, gap: 12 },
-  promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#13140A', overflow: 'hidden',
-    flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.22)' },
+  promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#141414', overflow: 'hidden',
+    flexDirection: 'row', borderWidth: 1, borderColor: color.line },
   promoCopy: { flex: 1, paddingVertical: 18, paddingLeft: 18, paddingRight: 8, gap: 8, justifyContent: 'center' },
   promoKicker: { fontFamily: font.bold, fontSize: 11, letterSpacing: 1.2, color: color.lime },
   promoTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: '#FFFFFF' },
-  promoBody: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#C8C8BE' },
+  promoBody: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.muted },
   promoBtn: { alignSelf: 'flex-start', minHeight: 40, borderRadius: 14, backgroundColor: color.lime,
     paddingHorizontal: 16, justifyContent: 'center', marginTop: 4 },
   promoBtnText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
   promoImage: { width: 156, height: '100%', minHeight: 204 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: -6 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#3A3A32' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#3A3A3A' },
   dotOn: { width: 16, backgroundColor: color.lime },
   featuredBlock: { gap: 12 },
   featuredRow: { paddingHorizontal: 20, gap: 12 },
-  featured: { height: 188, borderRadius: 22, overflow: 'hidden', backgroundColor: '#121210' },
+  featured: { height: 188, borderRadius: 22, overflow: 'hidden', backgroundColor: '#121212' },
   featuredImage: { ...StyleSheet.absoluteFill },
   featuredFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 92 },
   featuredCopy: { position: 'absolute', left: 16, right: 16, bottom: 14, gap: 4 },
   featuredName: { fontFamily: font.bold, fontSize: 18, color: '#FFFFFF' },
   featuredMeta: { fontFamily: font.medium, fontSize: 12, color: '#E4F542' },
-  note: { paddingHorizontal: 20, fontFamily: font.regular, fontSize: 12, lineHeight: 18, color: '#8E8E84' },
+  note: { paddingHorizontal: 20, fontFamily: font.regular, fontSize: 12, lineHeight: 18, color: '#8E8E8E' },
 });

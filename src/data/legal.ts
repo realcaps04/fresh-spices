@@ -11,7 +11,8 @@ export const legalPages = {
     title: 'Privacy Policy',
     body: [
       'This preview stores cart and saved-item choices on the device only. Checkout contact details stay in the current session and are not sent to a server.',
-      'The app does not request contacts, SMS, call logs, location, camera or microphone access.',
+      'With your permission, the app reads your current location to show a delivery address. On the web, those coordinates are sent to OpenStreetMap Nominatim, or BigDataCloud as a backup, to look up the address. The app does not store your location.',
+      'The app does not request contacts, SMS, call logs, camera or microphone access.',
       'A production privacy policy will be published before a public store listing.',
     ],
   },

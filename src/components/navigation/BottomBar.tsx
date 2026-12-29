@@ -8,7 +8,7 @@ import { barLift, bottomBarHeight, bottomInset } from '@/hooks/useBottomInset';
 import { useCart } from '@/store/shop';
 import { color, font } from '@/theme';
 
-const idle = '#B0B0A8';
+const idle = '#B0B0B0';
 const native = Platform.OS !== 'web';
 const inset = 8;
 
@@ -69,13 +69,8 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
               <Stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0.02" />
               <Stop offset="1" stopColor="#000000" stopOpacity="0.3" />
             </LinearGradient>
-            <RadialGradient id="navTint" cx="50%" cy="0%" r="60%">
-              <Stop offset="0" stopColor={color.lime} stopOpacity="0.16" />
-              <Stop offset="1" stopColor={color.lime} stopOpacity="0" />
-            </RadialGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#navSheen)" />
-          <Rect width="100%" height="100%" fill="url(#navTint)" />
         </Svg>
       </View>
       {slot > 0 && <Animated.View pointerEvents="none" style={[styles.track, {
@@ -88,8 +83,8 @@ export function BottomBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           <Svg width={50} height={50}>
             <Defs>
               <RadialGradient id="navGlow" cx="50%" cy="50%" r="50%">
-                <Stop offset="0" stopColor={color.lime} stopOpacity="0.4" />
-                <Stop offset="1" stopColor={color.lime} stopOpacity="0" />
+                <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.12" />
+                <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
               </RadialGradient>
             </Defs>
             <Rect width="50" height="50" fill="url(#navGlow)" />
@@ -132,7 +127,7 @@ function TabIcon({ icon: Icon, selected, filled, badge }: {
       <Icon size={24} color={idle} strokeWidth={1.7} />
     </Animated.View>
     <Animated.View style={[styles.layer, { opacity: on }]}>
-      <Icon size={24} color={color.lime} strokeWidth={1.9} fill={filled ? 'rgba(228, 245, 66, 0.18)' : 'none'} />
+      <Icon size={24} color={color.lime} strokeWidth={1.9} fill={filled ? 'rgba(228, 245, 66, 0.3)' : 'none'} />
     </Animated.View>
     {badge > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View>}
   </Animated.View>;
@@ -141,15 +136,15 @@ function TabIcon({ icon: Icon, selected, filled, badge }: {
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, paddingHorizontal: 14, alignItems: 'center', pointerEvents: 'box-none' },
   shell: { width: '100%', maxWidth: 480, height: bottomBarHeight, flexDirection: 'row', paddingHorizontal: inset,
-    borderRadius: 27, backgroundColor: Platform.OS === 'web' ? 'rgba(16, 16, 12, 0.9)' : '#15150F',
-    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.12)', borderTopColor: 'rgba(228, 245, 66, 0.38)' },
+    borderRadius: 27, backgroundColor: Platform.OS === 'web' ? 'rgba(16, 16, 16, 0.9)' : '#151515',
+    borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.12)', borderTopColor: 'rgba(255, 255, 255, 0.24)' },
   glass: { ...StyleSheet.absoluteFill, borderRadius: 26, overflow: 'hidden' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   icon: { width: 28, height: 26, alignItems: 'center', justifyContent: 'center' },
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   track: { position: 'absolute', left: inset, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   glow: { position: 'absolute', width: 50, height: 50 },
-  pill: { position: 'absolute', width: 46, height: 40, borderRadius: 20, backgroundColor: 'rgba(228, 245, 66, 0.12)' },
+  pill: { position: 'absolute', width: 46, height: 40, borderRadius: 20, backgroundColor: 'rgba(255, 255, 255, 0.08)' },
   dot: { position: 'absolute', bottom: 5, width: 14, height: 3, borderRadius: 2, backgroundColor: color.lime },
   badge: { position: 'absolute', top: -6, right: -7, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3,
     backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center' },

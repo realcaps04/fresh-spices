@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native';
 
 export const color = {
-  lime: '#E4F542', onLime: '#14140E', background: '#000000', surface: 'rgba(18, 18, 10, 0.82)',
-  solid: '#14150B', ink: '#F7F7F2', secondary: '#9A9A90', muted: '#C8C8BE',
-  line: 'rgba(228, 245, 66, 0.2)', danger: '#FF8A75',
+  lime: '#E4F542', onLime: '#14140E', background: '#000000', surface: 'rgba(20, 20, 20, 0.85)',
+  solid: '#161616', ink: '#F7F7F2', secondary: '#9A9A9A', muted: '#C8C8C8',
+  line: 'rgba(255, 255, 255, 0.12)', danger: '#FF8A75',
 };
 export const font = { regular: 'Inter', medium: 'InterMedium', semi: 'InterSemi', bold: 'InterBold' };
 export const ui = StyleSheet.create({

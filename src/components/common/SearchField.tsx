@@ -22,8 +22,8 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
 
 const styles = StyleSheet.create({
   wrap: {
-    minHeight: 50, borderRadius: 18, paddingHorizontal: 14, backgroundColor: '#16170C',
-    flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.28)',
+    minHeight: 50, borderRadius: 18, paddingHorizontal: 14, backgroundColor: '#171717',
+    flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)',
   },
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10 },
 });
