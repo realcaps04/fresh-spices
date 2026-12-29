@@ -105,8 +105,6 @@ export function HomeScreen() {
         </Tap>}
       </View>
 
-      <PromoCarousel width={pageWidth} />
-
       <View style={styles.sectionHead}>
         <Text style={styles.sectionTitle}>Categories</Text>
         <Tap onPress={() => router.push('/categories')} accessibilityLabel="See all categories" style={styles.seeAll}>
@@ -125,6 +123,8 @@ export function HomeScreen() {
           </Tap>;
         })}
       </ScrollView>
+
+      <PromoCarousel width={pageWidth} />
 
       <FeaturedRow title="Best sellers" products={bestsellers} width={featuredWidth}
         onSeeAll={() => router.push('/shop')} />
@@ -329,10 +329,10 @@ function Backdrop({ edge }: { edge: number }) {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="homeHeader" x1="0" y1="0" x2="1" y2="0">
-            <Stop offset="0" stopColor="#646B1D" />
-            <Stop offset="0.45" stopColor="#3A3E11" />
-            <Stop offset="0.85" stopColor="#0E0F04" />
-            <Stop offset="1" stopColor="#0A0B03" />
+            <Stop offset="0" stopColor="#6B6414" />
+            <Stop offset="0.45" stopColor="#3F3B0C" />
+            <Stop offset="0.85" stopColor="#0F0E03" />
+            <Stop offset="1" stopColor="#0B0A02" />
           </LinearGradient>
           <LinearGradient id="homeHeaderDepth" x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor="#000" stopOpacity="0.25" />
@@ -347,14 +347,14 @@ function Backdrop({ edge }: { edge: number }) {
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="homeBody" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#2F320E" />
-            <Stop offset="0.4" stopColor="#26290B" />
-            <Stop offset="0.75" stopColor="#0C0D03" />
+            <Stop offset="0" stopColor="#332F0A" />
+            <Stop offset="0.4" stopColor="#2A2708" />
+            <Stop offset="0.75" stopColor="#0D0C02" />
             <Stop offset="1" stopColor="#000000" />
           </LinearGradient>
           <RadialGradient id="homeGlow" cx="35%" cy="25%" r="55%">
-            <Stop offset="0" stopColor={color.lime} stopOpacity="0.12" />
-            <Stop offset="1" stopColor={color.lime} stopOpacity="0" />
+            <Stop offset="0" stopColor="#F5E63A" stopOpacity="0.12" />
+            <Stop offset="1" stopColor="#F5E63A" stopOpacity="0" />
           </RadialGradient>
           <LinearGradient id="homeEdge" x1="0" y1="0" x2="1" y2="0">
             <Stop offset="0" stopColor="#000" stopOpacity="0" />

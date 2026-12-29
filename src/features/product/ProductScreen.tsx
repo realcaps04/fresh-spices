@@ -7,6 +7,7 @@ import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-nat
 import { Button, Empty, Screen, Tap } from '@/components/common';
 import { SearchField } from '@/components/common/SearchField';
 import { SpiceLoader } from '@/components/common/SpiceLoader';
+import { ProductCard } from '@/components/products/ProductCard';
 import { SpiceImage } from '@/components/products/SpiceImage';
 import { brand } from '@/constants/brand';
 import { useBottomInset } from '@/hooks/useBottomInset';
@@ -92,8 +93,8 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
         <Svg width="100%" height="100%">
           <Defs>
             <RadialGradient id={`${uid}glow`} cx="100%" cy="50%" r="50%">
-              <Stop offset="0" stopColor="#4A4F15" stopOpacity="1" />
-              <Stop offset="1" stopColor="#4A4F15" stopOpacity="0" />
+              <Stop offset="0" stopColor="#4F4A0F" stopOpacity="1" />
+              <Stop offset="1" stopColor="#4F4A0F" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${uid}glow)`} />
@@ -209,7 +210,7 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
       <View style={[styles.column, { paddingHorizontal: pad }]}>
         {searching && <SearchField value={query} onChange={setQuery} placeholder="Search other spices" />}
         <Text accessibilityRole="header" style={styles.sectionTitle}>{filtering ? 'Search results' : group.name}</Text>
-        {listed.map(item => <RelatedRow key={item.id} product={item} onAdd={() => add(item, item.packs[0].grams, 1)} />)}
+        {listed.map(item => <ProductCard key={item.id} product={item} />)}
         {!listed.length && <Text style={ui.body}>No spices match “{query.trim()}”.</Text>}
       </View>
     </ScrollView>
@@ -234,28 +235,6 @@ function ProductDetail({ product, catalog }: { product: Product; catalog: Catalo
         </View>
       </View>
     </View>
-  </View>;
-}
-
-function RelatedRow({ product, onAdd }: { product: Product; onAdd: () => void }) {
-  const pack = product.packs[0];
-  return <View style={styles.row}>
-    <Tap accessibilityLabel={`Open ${product.name}`} onPress={() => router.push(`/product/${product.id}`)}
-      style={styles.rowMain}>
-      <View style={styles.rowCopy}>
-        <Text numberOfLines={1} style={styles.rowName}>{product.name}</Text>
-        <Text numberOfLines={2} style={styles.rowBody}>{product.description}</Text>
-        <Text style={styles.rowPrice}>{money(pack.price)}
-          <Text style={styles.rowWeight}>  ·  {product.available ? weight(pack.grams) : 'Unavailable'}</Text>
-        </Text>
-      </View>
-      <View style={styles.rowImageWrap}>
-        <SpiceImage source={product.images[0]} style={styles.rowImage} label={product.name} />
-      </View>
-    </Tap>
-    {product.available && <Tap accessibilityLabel={`Add ${product.name} to cart`} onPress={onAdd} style={styles.plus}>
-      <Plus size={20} color={color.onLime} strokeWidth={2.4} />
-    </Tap>}
   </View>;
 }
 
@@ -304,17 +283,6 @@ const styles = StyleSheet.create({
   tabOn: { borderBottomColor: color.lime },
   tabText: { fontFamily: font.regular, fontSize: 14, color: color.muted },
   tabTextOn: { fontFamily: font.semi, color: color.ink },
-  row: { borderRadius: 22, backgroundColor: color.surface, borderWidth: 1, borderColor: color.line },
-  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, paddingLeft: 18 },
-  rowCopy: { flex: 1, gap: 6 },
-  rowName: { fontFamily: font.semi, fontSize: 16, color: color.ink },
-  rowBody: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: color.secondary },
-  rowPrice: { fontFamily: font.semi, fontSize: 15, color: color.lime },
-  rowWeight: { fontFamily: font.regular, fontSize: 12, color: color.secondary },
-  rowImageWrap: { width: 100, height: 100, borderRadius: 50, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  rowImage: { width: 116, height: 116, flexShrink: 0 },
-  plus: { position: 'absolute', right: 10, bottom: 10, width: 38, height: 38, borderRadius: 12,
-    backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center' },
   footer: { paddingTop: 12, backgroundColor: '#0E0E0E', borderTopWidth: 1, borderTopColor: color.line },
   footerInner: { width: '100%', maxWidth: 600, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10 },
   stepper: { flexDirection: 'row', alignItems: 'center', minHeight: 52, borderRadius: 16,
