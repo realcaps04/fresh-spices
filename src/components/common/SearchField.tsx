@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     minHeight: 50, borderRadius: 16, paddingHorizontal: 14, backgroundColor: color.white,
     flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: color.line,
   },
-  wrapDark: { backgroundColor: '#161616', borderColor: '#2C2C26', borderRadius: 18 },
+  wrapDark: { backgroundColor: '#16170C', borderColor: 'rgba(228, 245, 66, 0.28)', borderRadius: 18 },
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10 },
   inputDark: { color: '#F4F4F0' },
 });

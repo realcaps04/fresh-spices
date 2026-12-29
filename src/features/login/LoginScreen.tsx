@@ -106,8 +106,6 @@ export function LoginScreen() {
 
       <View style={[styles.panel, { paddingBottom: Math.max(bottom, 16) + 116 }]}>
         <Text style={styles.brand}>Fresh Spices</Text>
-        <Text style={styles.title}>Sign in to continue</Text>
-        <Text style={styles.copy}>Use Google to open the shop. This preview uses a sample button only.</Text>
         <Tap onPress={sampleLogin} accessibilityLabel="Continue with Google" style={styles.google}>
           <GoogleMark />
           <Text style={styles.googleText}>Continue with Google</Text>
@@ -124,9 +122,7 @@ const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   fade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
   panel: { marginTop: 'auto', paddingHorizontal: 24, gap: 8, width: '100%', maxWidth: 480, alignSelf: 'center' },
-  brand: { fontFamily: 'Praise', fontSize: 34, lineHeight: 38, color: '#E4F542' },
-  title: { fontFamily: font.bold, fontSize: 20, color: '#FFF' },
-  copy: { fontFamily: font.regular, fontSize: 13, lineHeight: 18, color: '#E8E8E8', marginBottom: 4 },
+  brand: { fontFamily: 'Praise', fontSize: 34, lineHeight: 38, color: '#E4F542', marginBottom: 8 },
   google: { minHeight: 46, borderRadius: 23, backgroundColor: '#FFF', flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8 },
   googleText: { fontFamily: font.semi, fontSize: 15, color: '#1F1F1F' },

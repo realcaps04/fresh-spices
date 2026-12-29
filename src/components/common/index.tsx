@@ -6,6 +6,7 @@ import {
 import { router } from 'expo-router';
 import { ArrowLeft, ArrowRight, Leaf, Minus, Plus, type LucideIcon } from 'lucide-react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomBarClearance } from '@/hooks/useBottomInset';
 import { color, font, ui } from '@/theme';
 import { limit } from '@/utils/shopping';
 
@@ -80,6 +81,8 @@ export function Screen({ children, title, back, right, footer }: PropsWithChildr
   title?: string; back?: boolean; right?: ReactNode; footer?: ReactNode;
 }>) {
   const { pad } = useLayout();
+  const clearance = useBottomBarClearance();
+  const tabbed = !back;
   return <SafeAreaView style={styles.safe} edges={back ? undefined : ['top', 'left', 'right']}>
     <KeyboardAvoidingView style={styles.frame} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {title && <View style={[ui.row, styles.head, { paddingHorizontal: pad }]}>
@@ -89,10 +92,11 @@ export function Screen({ children, title, back, right, footer }: PropsWithChildr
         {right}
       </View>}
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingHorizontal: pad }]}>
+        contentContainerStyle={[styles.content, { paddingHorizontal: pad },
+          tabbed && !footer && { paddingBottom: clearance + 20 }]}>
         {children}
       </ScrollView>
-      {footer && <View style={[styles.footer, { paddingHorizontal: pad }, !back && { paddingBottom: 34 }]}>{footer}</View>}
+      {footer && <View style={[styles.footer, { paddingHorizontal: pad }, tabbed && { paddingBottom: clearance + 12 }]}>{footer}</View>}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }

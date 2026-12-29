@@ -6,13 +6,14 @@ import {
   NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text,
   useWindowDimensions, View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { SearchField } from '@/components/common/SearchField';
 import { Tap } from '@/components/common';
 import { SpiceLoader } from '@/components/common/SpiceLoader';
 import { SpiceImage } from '@/components/products/SpiceImage';
 import { brand } from '@/constants/brand';
+import { useBottomBarClearance } from '@/hooks/useBottomInset';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
 import { useShop } from '@/store/shop';
 import { color, font } from '@/theme';
@@ -50,6 +51,8 @@ export function HomeScreen() {
   const gate = useCatalogGate();
   const catalog = useShop(s => s.catalog);
   const { width } = useWindowDimensions();
+  const clearance = useBottomBarClearance();
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [slide, setSlide] = useState(0);
   const pageWidth = Math.max(280, Math.min(width, 480) - 40);
@@ -81,21 +84,12 @@ export function HomeScreen() {
     </View>;
   }
 
-  return <SafeAreaView style={styles.root} edges={['top', 'left', 'right']}>
+  return <View style={[styles.root, { paddingLeft: insets.left, paddingRight: insets.right }]}>
     <StatusBar style="light" />
     <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-      contentContainerStyle={styles.content}>
-      <View style={styles.hero}>
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="homeHero" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#1C1C12" />
-              <Stop offset="0.55" stopColor="#12120C" />
-              <Stop offset="1" stopColor="#000000" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#homeHero)" />
-        </Svg>
+      contentContainerStyle={[styles.content, { paddingBottom: clearance + 20 }]}>
+      <Backdrop edge={insets.top + 95} />
+      <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
         <View style={styles.top}>
           <View style={styles.place}>
             <Text style={styles.kicker}>FROM</Text>
@@ -127,7 +121,7 @@ export function HomeScreen() {
           return <Tap key={category} onPress={() => router.push({ pathname: '/shop', params: { category } })}
             accessibilityLabel={category} style={styles.cat}>
             <View style={styles.catTile}>
-              {photo && <SpiceImage source={photo} style={styles.catImage} label={category} />}
+              {photo && <View style={styles.catClip}><SpiceImage source={photo} style={styles.catImage} label={category} /></View>}
             </View>
             <Text numberOfLines={1} style={styles.catLabel}>{category}</Text>
           </Tap>;
@@ -166,7 +160,54 @@ export function HomeScreen() {
       <Text style={styles.note}>{brand.tagline} This preview uses sample catalog data.</Text>
       <StorageNotice />
     </ScrollView>
-  </SafeAreaView>;
+  </View>;
+}
+
+function Backdrop({ edge }: { edge: number }) {
+  return <View pointerEvents="none" style={styles.backdrop}>
+    <View style={{ height: edge, overflow: 'hidden' }}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="homeHeader" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#6E6616" />
+            <Stop offset="0.45" stopColor="#3F3C0E" />
+            <Stop offset="0.85" stopColor="#0E0D04" />
+            <Stop offset="1" stopColor="#0B0A03" />
+          </LinearGradient>
+          <LinearGradient id="homeHeaderDepth" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#000" stopOpacity="0.35" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#homeHeader)" />
+        <Rect width="100%" height="100%" fill="url(#homeHeaderDepth)" />
+      </Svg>
+    </View>
+    <View style={styles.bodyShade}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id="homeBody" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#35300D" />
+            <Stop offset="0.4" stopColor="#2E2A0C" />
+            <Stop offset="0.75" stopColor="#0E0C04" />
+            <Stop offset="1" stopColor="#000000" />
+          </LinearGradient>
+          <RadialGradient id="homeGlow" cx="35%" cy="25%" r="55%">
+            <Stop offset="0" stopColor="#E0CC3A" stopOpacity="0.18" />
+            <Stop offset="1" stopColor="#E0CC3A" stopOpacity="0" />
+          </RadialGradient>
+          <LinearGradient id="homeEdge" x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0" stopColor="#000" stopOpacity="0" />
+            <Stop offset="0.65" stopColor="#000" stopOpacity="0" />
+            <Stop offset="1" stopColor="#000" stopOpacity="0.45" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill="url(#homeBody)" />
+        <Rect width="100%" height="100%" fill="url(#homeGlow)" />
+        <Rect width="100%" height="100%" fill="url(#homeEdge)" />
+      </Svg>
+    </View>
+  </View>;
 }
 
 function FeaturedRow({ title, products, width, onSeeAll }: {
@@ -210,8 +251,10 @@ function FeaturedRow({ title, products, width, onSeeAll }: {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#000000' },
   fallback: { flex: 1, backgroundColor: '#000000', padding: 20, justifyContent: 'center' },
-  content: { paddingBottom: 118, gap: 18 },
-  hero: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 8, gap: 16, overflow: 'hidden' },
+  content: { gap: 18 },
+  backdrop: { position: 'absolute', top: 0, left: 0, right: 0 },
+  bodyShade: { height: 640 },
+  hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   place: { gap: 4, flex: 1 },
   kicker: { fontFamily: font.medium, fontSize: 12, letterSpacing: 1.2, color: '#C8C8BE' },
@@ -227,13 +270,14 @@ const styles = StyleSheet.create({
   seeAllText: { fontFamily: font.medium, fontSize: 13, color: color.lime },
   cats: { paddingHorizontal: 20, gap: 14 },
   cat: { width: 78, alignItems: 'center', gap: 8 },
-  catTile: { width: 78, height: 78, borderRadius: 20, overflow: 'hidden', backgroundColor: '#161616',
-    borderWidth: 1, borderColor: '#2A2A22' },
-  catImage: { width: '100%', height: '100%' },
+  catTile: { width: 78, height: 78, borderRadius: 39, overflow: 'hidden', padding: 2, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#1A1B0A', borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.45)' },
+  catClip: { width: 72, height: 72, borderRadius: 36, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  catImage: { width: 84, height: 84 },
   catLabel: { fontFamily: font.medium, fontSize: 12, color: '#F4F4F0', textAlign: 'center', width: 78 },
   promos: { paddingHorizontal: 20, gap: 12 },
-  promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#121210', overflow: 'hidden',
-    flexDirection: 'row', borderWidth: 1, borderColor: '#2A2A22' },
+  promo: { minHeight: 204, borderRadius: 24, backgroundColor: '#13140A', overflow: 'hidden',
+    flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(228, 245, 66, 0.22)' },
   promoCopy: { flex: 1, paddingVertical: 18, paddingLeft: 18, paddingRight: 8, gap: 8, justifyContent: 'center' },
   promoKicker: { fontFamily: font.bold, fontSize: 11, letterSpacing: 1.2, color: color.lime },
   promoTitle: { fontFamily: font.bold, fontSize: 22, lineHeight: 26, letterSpacing: -0.5, color: '#FFFFFF' },

@@ -21,3 +21,13 @@ export function bottomInset(reported: number) {
 export function useBottomInset() {
   return bottomInset(useSafeAreaInsets().bottom);
 }
+
+export const bottomBarHeight = 72;
+
+export function barLift(inset: number) {
+  return Math.max(inset, 8) + 8;
+}
+
+export function useBottomBarClearance() {
+  return bottomBarHeight + barLift(useBottomInset());
+}
