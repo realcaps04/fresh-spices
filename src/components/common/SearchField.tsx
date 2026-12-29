@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ArrowUpRight, Search } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Tap } from '@/components/common';
 import { SpiceImage } from '@/components/products/SpiceImage';
@@ -13,6 +13,7 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
 }) {
   const catalog = useShop(s => s.catalog);
   const [open, setOpen] = useState(false);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const closing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const query = value.trim();
 
@@ -38,6 +39,7 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
   const dismiss = () => {
     cancelClose();
     setOpen(false);
+    input.current?.blur();
     Keyboard.dismiss();
   };
 
@@ -46,10 +48,19 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
     onSubmit?.();
   };
 
+  const search = () => {
+    if (!query) {
+      input.current?.focus();
+      show();
+      return;
+    }
+    submit();
+  };
+
   return <View style={styles.root}>
     <View style={styles.wrap}>
-      <Search size={18} color={color.lime} />
       <TextInput
+        ref={input}
         value={value}
         onChangeText={text => { onChange(text); if (suggest) setOpen(true); }}
         placeholder={placeholder}
@@ -66,6 +77,9 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
         onSubmitEditing={submit}
         style={styles.input}
       />
+      <Tap accessibilityLabel="Search" onPressIn={cancelClose} onPress={search} style={styles.go}>
+        <Search size={19} color={color.lime} />
+      </Tap>
     </View>
     {suggest && open && <View style={styles.panel}>
       <Text style={styles.heading}>{query ? 'Suggestions' : 'Popular searches'}</Text>
@@ -90,14 +104,17 @@ export function SearchField({ value, onChange, placeholder = 'Search cardamom, p
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 8 },
+  root: { zIndex: 30 },
   wrap: {
-    minHeight: 50, borderRadius: 18, paddingHorizontal: 14, backgroundColor: '#171717',
-    flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)',
+    minHeight: 50, borderRadius: 18, paddingLeft: 16, paddingRight: 4, backgroundColor: '#171717',
+    flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.16)',
   },
+  go: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, fontFamily: font.regular, fontSize: 16, color: color.ink, paddingVertical: 10,
     borderWidth: 0, outlineWidth: 0, outlineColor: 'transparent', backgroundColor: 'transparent' },
-  panel: { borderRadius: 18, backgroundColor: '#141414', paddingVertical: 8, overflow: 'hidden' },
+  panel: { position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 8, zIndex: 30, elevation: 16,
+    borderRadius: 18, backgroundColor: '#141414', paddingVertical: 8, overflow: 'hidden',
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
   heading: { fontFamily: font.medium, fontSize: 12, color: color.secondary, paddingHorizontal: 14, paddingVertical: 6 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 8 },
   thumb: { width: 40, height: 40, borderRadius: 20 },

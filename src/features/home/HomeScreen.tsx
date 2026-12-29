@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
   content: { gap: 18 },
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0 },
   bodyShade: { height: 640 },
-  hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
+  hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16, zIndex: 10 },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
   seeAll: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 },
