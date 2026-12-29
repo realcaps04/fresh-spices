@@ -17,6 +17,14 @@ test('search, category and stock filters work together', () => {
   assert.equal(browse([cardamom, white], '', '', 'Recommended', true).length, 1);
 });
 
+test('search tolerates misspellings', () => {
+  const all = [cardamom, white];
+  assert.equal(browse(all, 'cardamon', '', 'Recommended', false)[0]?.id, 'cardamom');
+  assert.equal(browse(all, 'peper', '', 'Recommended', false)[0]?.id, 'white');
+  assert.equal(browse(all, 'elaichi', '', 'Recommended', false)[0]?.id, 'cardamom');
+  assert.equal(browse(all, 'zzzzzz', '', 'Recommended', false).length, 0);
+});
+
 test('cart quantity, pack identity and unavailable products', () => {
   let lines = addPack([], cardamom, 100, 1);
   lines = addPack(lines, cardamom, 100, 2);

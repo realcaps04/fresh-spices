@@ -98,11 +98,8 @@ export function HomeScreen() {
             </View>
           </Tap>
         </View>
-        <SearchField value={query} onChange={setQuery} onSubmit={openSearch}
+        <SearchField value={query} onChange={setQuery} onSubmit={openSearch} suggest
           placeholder="Search spices" />
-        {!!query.trim() && <Tap onPress={openSearch} accessibilityLabel={`See results for ${query.trim()}`} style={styles.results}>
-          <Text style={styles.resultsText}>See results for “{query.trim()}”</Text>
-        </Tap>}
       </View>
 
       <View style={styles.sectionHead}>
@@ -420,8 +417,6 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: font.medium, fontSize: 10, letterSpacing: 1.1, color: color.muted },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   placeName: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, letterSpacing: -0.3, color: '#F7F7F2' },
-  results: { minHeight: 44, borderRadius: 16, backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
-  resultsText: { fontFamily: font.semi, fontSize: 14, color: '#14140E' },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
   seeAll: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 },

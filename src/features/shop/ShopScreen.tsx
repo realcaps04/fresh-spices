@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SearchField } from '@/components/common/SearchField';
 import { Choice, Empty, Screen } from '@/components/common';
@@ -20,6 +20,9 @@ export function ShopScreen() {
   const [sort, setSort] = useState<Sort>('Recommended');
   const [stockOnly, setStockOnly] = useState(false);
 
+  useEffect(() => { setQuery(params.q ?? ''); }, [params.q]);
+  useEffect(() => { setCategory(params.category ?? ''); }, [params.category]);
+
   const food = foodSpecials.find(f => f.id === params.food);
   const collectionIds = food?.spices ?? catalog.collections.find(c => c.name === params.collection)?.ids;
   const filterName = food ? `Spices for ${food.name}` : params.collection;
@@ -33,7 +36,7 @@ export function ShopScreen() {
   if (gate) return <Screen title="Shop">{gate}</Screen>;
 
   return <Screen title="Shop">
-    <SearchField value={query} onChange={setQuery} />
+    <SearchField value={query} onChange={setQuery} suggest />
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
       <Choice label="All spices" selected={!category} onPress={() => setCategory('')} />
       {catalog.categories.map(item =>

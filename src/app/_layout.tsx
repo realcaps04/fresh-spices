@@ -12,6 +12,14 @@ import { loadLastPage, pageHref, rememberPage } from '@/services/lastPage';
 import { useShop } from '@/store/shop';
 import { color } from '@/theme';
 
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('no-input-outline')) {
+  const style = document.createElement('style');
+  style.id = 'no-input-outline';
+  style.textContent = 'input, textarea, input:focus, textarea:focus, input:focus-visible, textarea:focus-visible'
+    + ' { outline: none !important; box-shadow: none !important; -webkit-tap-highlight-color: transparent; }';
+  document.head.appendChild(style);
+}
+
 export default function RootLayout() {
   const load = useShop(s => s.load);
   const catalogStatus = useShop(s => s.status);

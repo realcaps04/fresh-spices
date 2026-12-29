@@ -85,8 +85,8 @@ export default function Root({ children }: PropsWithChildren) {
           font-size: 16px;
         }
         input, textarea, input:focus, textarea:focus, input:focus-visible, textarea:focus-visible {
-          outline: none;
-          box-shadow: none;
+          outline: none !important;
+          box-shadow: none !important;
           -webkit-tap-highlight-color: transparent;
         }
         html.allow-select body, html.allow-select body * {
