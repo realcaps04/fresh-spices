@@ -31,7 +31,17 @@ async function nativePoint(): Promise<Point> {
   return { latitude: position.coords.latitude, longitude: position.coords.longitude };
 }
 
-export type DeliveryPlace = { town: string; pincode: string };
+export type DeliveryPlace = { town: string; pincode: string; nearby: string[] };
+
+export function uniquePlaces(names: (string | null | undefined)[]) {
+  const seen = new Set<string>();
+  return names.map(name => name?.trim() ?? '').filter(name => {
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 const first = (...parts: (string | null | undefined)[]) => parts.map(part => part?.trim() ?? '').find(Boolean) ?? '';
 
@@ -54,6 +64,7 @@ async function osmAddress({ latitude, longitude }: Point): Promise<DeliveryPlace
   return {
     town: first(a.town, a.city, a.municipality, a.village, a.hamlet, a.suburb, a.county, a.state_district, a.state),
     pincode: first(a.postcode),
+    nearby: uniquePlaces([a.suburb, a.village, a.hamlet, a.neighbourhood, a.quarter]),
   };
 }
 
@@ -61,26 +72,37 @@ async function cityAddress({ latitude, longitude }: Point): Promise<DeliveryPlac
   const a = await getJson<{ locality?: string; city?: string; principalSubdivision?: string; postcode?: string }>(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en&latitude=${latitude}&longitude=${longitude}`,
   );
-  return { town: first(a.city, a.locality, a.principalSubdivision), pincode: first(a.postcode) };
+  return { town: first(a.city, a.locality, a.principalSubdivision), pincode: first(a.postcode),
+    nearby: uniquePlaces([a.locality]) };
 }
 
 async function nativeAddress(point: Point): Promise<DeliveryPlace> {
   const [a] = await Location.reverseGeocodeAsync(point);
-  return { town: first(a?.city, a?.district, a?.subregion, a?.region), pincode: first(a?.postalCode) };
+  return { town: first(a?.city, a?.district, a?.subregion, a?.region), pincode: first(a?.postalCode),
+    nearby: uniquePlaces([a?.district]) };
 }
 
 export async function fetchDeliveryAddress(): Promise<DeliveryPlace> {
   const web = Platform.OS === 'web';
   const point = web ? await webPoint() : await nativePoint();
   const lookups = web ? [osmAddress, cityAddress] : [nativeAddress, osmAddress, cityAddress];
-  const place: DeliveryPlace = { town: '', pincode: '' };
+  const place: DeliveryPlace = { town: '', pincode: '', nearby: [] };
   for (const lookup of lookups) {
     const found = await lookup(point).catch(() => null);
     if (!found) continue;
+    if (!place.town) place.nearby = found.nearby;
     place.town ||= found.town;
     place.pincode ||= found.pincode;
     if (place.town && place.pincode) break;
   }
   if (!place.town) throw new Error('Address not found');
   return place;
+}
+
+export async function fetchPincodePlaces(pincode: string) {
+  if (!/^\d{6}$/.test(pincode)) return [];
+  const [result] = await getJson<{ PostOffice?: { Name?: string }[] | null }[]>(
+    `https://api.postalpincode.in/pincode/${pincode}`,
+  );
+  return uniquePlaces((result?.PostOffice ?? []).map(office => office.Name));
 }

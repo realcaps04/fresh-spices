@@ -1,39 +1,49 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { fetchDeliveryAddress, LocationDenied, type DeliveryPlace } from '@/services/location';
-
-const empty: DeliveryPlace = { town: '', pincode: '' };
+import { fetchDeliveryAddress, fetchPincodePlaces, LocationDenied, uniquePlaces } from '@/services/location';
 
 type Delivery = {
   status: 'idle' | 'loading' | 'ready' | 'denied' | 'error';
-  place: DeliveryPlace;
+  town: string;
+  pincode: string;
+  places: string[];
   locate: () => Promise<void>;
+  choose: (town: string) => void;
 };
 
 const useDelivery = create<Delivery>((set, get) => ({
   status: 'idle',
-  place: empty,
+  town: '',
+  pincode: '',
+  places: [],
   async locate() {
     if (get().status === 'loading') return;
     set({ status: 'loading' });
     try {
-      set({ place: await fetchDeliveryAddress(), status: 'ready' });
+      const place = await fetchDeliveryAddress();
+      set({ town: place.town, pincode: place.pincode, places: uniquePlaces([place.town, ...place.nearby]), status: 'ready' });
+      if (!place.pincode) return;
+      const more = await fetchPincodePlaces(place.pincode).catch(() => []);
+      if (get().pincode === place.pincode && more.length) {
+        set({ places: uniquePlaces([place.town, ...more, ...place.nearby]) });
+      }
     } catch (error) {
-      set({ place: empty, status: error instanceof LocationDenied ? 'denied' : 'error' });
+      set({ town: '', pincode: '', places: [], status: error instanceof LocationDenied ? 'denied' : 'error' });
     }
   },
+  choose: town => set({ town }),
 }));
 
 export function useDeliveryAddress() {
-  const { status, place, locate } = useDelivery();
+  const { status, town, pincode, places, locate, choose } = useDelivery();
   useEffect(() => {
     if (useDelivery.getState().status === 'idle') void locate();
   }, [locate]);
 
-  const label = status === 'ready' ? place.town
+  const ready = status === 'ready';
+  const label = ready ? town
     : status === 'denied' ? 'Allow location'
     : status === 'error' ? 'Retry location'
     : 'Locating…';
-  const pincode = status === 'ready' ? place.pincode : '';
-  return { status, label, pincode, locate };
+  return { status, label, pincode: ready ? pincode : '', places: ready ? places : [], locate, choose };
 }

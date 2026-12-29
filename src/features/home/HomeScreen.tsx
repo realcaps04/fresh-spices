@@ -1,6 +1,5 @@
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { MapPin } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   NativeScrollEvent, NativeSyntheticEvent, Platform, ScrollView, StyleSheet, Text,
@@ -16,7 +15,7 @@ import { brand } from '@/constants/brand';
 import { foodSpecials } from '@/data/food';
 import { useBottomBarClearance } from '@/hooks/useBottomInset';
 import { StorageNotice, useCatalogGate } from '@/hooks/useCatalogGate';
-import { useDeliveryAddress } from '@/hooks/useDeliveryAddress';
+import { DeliveryPicker } from '@/features/home/DeliveryPicker';
 import { useShop } from '@/store/shop';
 import { color, font } from '@/theme';
 import type { Product } from '@/types/catalog';
@@ -55,7 +54,6 @@ export function HomeScreen() {
   const { width } = useWindowDimensions();
   const clearance = useBottomBarClearance();
   const insets = useSafeAreaInsets();
-  const delivery = useDeliveryAddress();
   const [query, setQuery] = useState('');
   const pageWidth = Math.max(280, Math.min(width, 480) - 40);
   const featuredWidth = Math.min(pageWidth, 320);
@@ -87,17 +85,7 @@ export function HomeScreen() {
       contentContainerStyle={[styles.content, { paddingBottom: clearance + 20 }]}>
       <Backdrop edge={insets.top + 95} />
       <View style={[styles.hero, { paddingTop: insets.top + 10 }]}>
-        <View style={styles.top}>
-          <Tap style={styles.place}
-            accessibilityLabel={`Delivery address: ${delivery.label}${delivery.pincode ? `, ${delivery.pincode}` : ''}`}
-            onPress={() => void delivery.locate()}>
-            {!!delivery.pincode && <Text style={styles.kicker}>{delivery.pincode}</Text>}
-            <View style={styles.placeRow}>
-              <MapPin size={14} color={color.lime} />
-              <Text numberOfLines={1} style={styles.placeName}>{delivery.label}</Text>
-            </View>
-          </Tap>
-        </View>
+        <DeliveryPicker />
         <SearchField value={query} onChange={setQuery} onSubmit={openSearch} suggest
           placeholder="Search spices" />
       </View>
@@ -412,11 +400,6 @@ const styles = StyleSheet.create({
   backdrop: { position: 'absolute', top: 0, left: 0, right: 0 },
   bodyShade: { height: 640 },
   hero: { paddingHorizontal: 20, paddingBottom: 8, gap: 16 },
-  top: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
-  place: { gap: 3, flex: 1 },
-  kicker: { fontFamily: font.medium, fontSize: 10, letterSpacing: 1.1, color: color.muted },
-  placeRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  placeName: { flexShrink: 1, fontFamily: font.bold, fontSize: 16, letterSpacing: -0.3, color: '#F7F7F2' },
   sectionHead: { paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { fontFamily: font.bold, fontSize: 20, letterSpacing: -0.4, color: '#F7F7F2' },
   seeAll: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 4 },
